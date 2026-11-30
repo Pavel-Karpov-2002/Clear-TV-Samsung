@@ -1,0 +1,346 @@
+diff --git a/Overscan6/tizen-manifest.xml b/Overscan6/tizen-manifest.xml
+index 0e14333..1a93a4d 100644
+--- a/Overscan6/tizen-manifest.xml
++++ b/Overscan6/tizen-manifest.xml
+@@ -1,5 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<manifest xmlns="http://tizen.org/ns/packages" api-version="6.0" package="org.apps2samsung.overscan" version="0.2.0">
++<manifest xmlns="http://tizen.org/ns/packages" api-version="6.0" package="org.apps2samsung.overscan" version="0.2.1">
+   <profile name="tv" />
+   <ui-application appid="org.apps2samsung.overscan"
+                   exec="Overscan.dll"
+@@ -9,7 +9,7 @@
+                   nodisplay="false"
+                   launch_mode="single"
+                   api-version="6.0">
+-    <label>Overscan</label>
++    <label>Браузер Clear TV</label>
+     <icon>Overscan.png</icon>
+     <splash-screens />
+   </ui-application>
+diff --git a/src/common/HomePage.cs b/src/common/HomePage.cs
+index 3ce40d6..69aa893 100644
+--- a/src/common/HomePage.cs
++++ b/src/common/HomePage.cs
+@@ -27,13 +27,16 @@ namespace Overscan
+         {
+             var html = new StringBuilder();
+             html.Append(@"<!doctype html><html><head><meta charset='utf-8'>
+-<title>Overscan</title><style>
++<title>Браузер Clear TV</title><style>
+   *{box-sizing:border-box}
+   body{margin:0;padding:56px 64px;background:#0b0d12;color:#eaeef6;
+        font-family:'Samsung One','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+   h1{margin:0 0 4px;font-size:44px;font-weight:700;letter-spacing:-0.5px}
+   h1 span{color:#4894ff}
+   p.sub{margin:0 0 44px;color:#98a0b4;font-size:22px}
++  button.address{display:block;width:100%;padding:22px 28px;text-align:left;
++         background:#182332;color:#fff;border:2px solid #35516c;border-radius:14px;font:600 30px Arial,sans-serif}
++  button.address:focus,a.tile:focus{outline:3px solid #8fc7ff;outline-offset:3px}
+   h2{margin:40px 0 18px;font-size:20px;font-weight:600;color:#4894ff;
+      text-transform:uppercase;letter-spacing:1.6px}
+   .grid{display:flex;flex-wrap:wrap;margin:-10px}
+@@ -50,14 +53,15 @@ namespace Overscan
+         color:#6b7385;font-size:19px;line-height:1.7}
+   .hint b{color:#98a0b4;font-weight:600}
+ </style></head><body>
+-<h1>Over<span>scan</span></h1>
+-<p class='sub'>The web, on the big screen.</p>
++<h1>Браузер Clear TV</h1>
++<p class='sub'>Откройте сайт или выберите сохранённую страницу</p>
++<button class='address' autofocus onclick='window.sbnative.postMessage(""open-address"")'>Ввести адрес сайта</button>
+ ");
+ 
+-            html.Append("<h2>Favourites</h2>");
++            html.Append("<h2>Избранное</h2>");
+             if (favourites.Count == 0)
+             {
+-                html.Append("<div class='empty'>Press <b>8</b> on any page to keep it here.</div>");
++                html.Append("<div class='empty'>Чтобы сохранить сайт, удерживайте OK на странице и выберите «В избранное».</div>");
+             }
+             else
+             {
+@@ -66,7 +70,7 @@ namespace Overscan
+ 
+             if (history.Count > 0)
+             {
+-                html.Append("<h2>Recent</h2>");
++                html.Append("<h2>Недавние</h2>");
+                 AppendGrid(html, history, 8, "recent");
+             }
+ 
+@@ -74,13 +78,15 @@ namespace Overscan
+             // where the rest is. The remote card (7) is the surface that teaches
+             // every key (issue #38); this is not a second copy of it.
+             html.Append(@"<div class='hint'>
+-<b>0</b> type an address &nbsp;·&nbsp; <b>7</b> the remote card — every key, and what it is for &nbsp;·&nbsp;
+-<b>9</b> back to this screen &nbsp;·&nbsp; <b>channel up/down</b> scrolls, on every remote<br/>
+-<b>8</b> on a tile removes it &nbsp;·&nbsp; on a page, keeps it here.<br/>
+-Move the pointer with the D-pad and press OK to click. On the keyboard, <b>start</b>
+-makes what you typed the page this browser opens on; press it with nothing typed
+-to get this screen back.
+-</div></body></html>");
++Стрелки — выбрать · OK — открыть · Удержание OK — меню
++</div><script>
++window.clearTvStart = function(step) {
++  var actions = document.querySelectorAll('button.address,a.tile');
++  var index = Array.prototype.indexOf.call(actions, document.activeElement);
++  if (!step) { actions[Math.max(0,index)].click(); return; }
++  actions[Math.max(0,Math.min(actions.length-1,index+step))].focus();
++};
++</script></body></html>");
+             return html.ToString();
+         }
+ 
+diff --git a/src/elm/BrowserApp.cs b/src/elm/BrowserApp.cs
+index 6e1cb6b..79e8d5d 100644
+--- a/src/elm/BrowserApp.cs
++++ b/src/elm/BrowserApp.cs
+@@ -25,6 +25,7 @@ namespace Overscan
+         private Window _window;
+         private Label _urlLabel;
+         private ElmKeyboard _keyboard;
++        private Entry _addressEntry;
+         private Label _status;
+         private Label _diag;
+         private Rectangle _diagBackdrop;
+@@ -894,22 +895,22 @@ namespace Overscan
+         {
+             _menu = new RemoteMenu(new[]
+             {
+-                new RemoteMenu.Item(RemoteMenu.ActionAddress, "Go to address…", "0"),
+-                new RemoteMenu.Item(RemoteMenu.ActionSwitchSite, "Switch site", "A"),
+-                new RemoteMenu.Item(RemoteMenu.ActionHome, "Start screen", "9"),
+-                new RemoteMenu.Item(RemoteMenu.ActionBookmark, "Keep this page", "8"),
+-                new RemoteMenu.Item(RemoteMenu.ActionKeepAddress, "Keep an address…", string.Empty),
+-                new RemoteMenu.Item(RemoteMenu.ActionResumeLast, "Open where I left off", string.Empty),
+-                new RemoteMenu.Item(RemoteMenu.ActionTypeInField, "Type in a field…", "5"),
+-                new RemoteMenu.Item(RemoteMenu.ActionIdentity, "Identify as…", "1"),
+-                new RemoteMenu.Item(RemoteMenu.ActionKeysToPage, "Send keys to page", "4"),
+-                new RemoteMenu.Item(RemoteMenu.ActionFitPage, "Fit page to screen", "6"),
+-                new RemoteMenu.Item(RemoteMenu.ActionImages, "Images on/off", "Info"),
+-                new RemoteMenu.Item(RemoteMenu.ActionForgetSite, "Forget this site's settings", string.Empty),
+-                new RemoteMenu.Item(RemoteMenu.ActionPointer, "Pointer style", "2"),
+-                new RemoteMenu.Item(RemoteMenu.ActionHints, "Remote card on/off", "7"),
+-                new RemoteMenu.Item(RemoteMenu.ActionDiagnostics, "Diagnostics", "3"),
+-                new RemoteMenu.Item(RemoteMenu.ActionQuit, "Close Overscan", string.Empty),
++                new RemoteMenu.Item(RemoteMenu.ActionAddress, "Ввести адрес сайта", "0"),
++                new RemoteMenu.Item(RemoteMenu.ActionSwitchSite, "Предыдущий сайт", "A"),
++                new RemoteMenu.Item(RemoteMenu.ActionHome, "Главная браузера", "9"),
++                new RemoteMenu.Item(RemoteMenu.ActionBookmark, "В избранное", "8"),
++                new RemoteMenu.Item(RemoteMenu.ActionKeepAddress, "Добавить адрес в избранное", string.Empty),
++                new RemoteMenu.Item(RemoteMenu.ActionResumeLast, "Открыть последний сайт", string.Empty),
++                new RemoteMenu.Item(RemoteMenu.ActionTypeInField, "Ввести текст на странице", "5"),
++                new RemoteMenu.Item(RemoteMenu.ActionIdentity, "Версия сайта", "1"),
++                new RemoteMenu.Item(RemoteMenu.ActionKeysToPage, "Управление страницей", "4"),
++                new RemoteMenu.Item(RemoteMenu.ActionFitPage, "Подогнать страницу под экран", "6"),
++                new RemoteMenu.Item(RemoteMenu.ActionImages, "Изображения вкл. / выкл.", "Info"),
++                new RemoteMenu.Item(RemoteMenu.ActionForgetSite, "Сбросить настройки сайта", string.Empty),
++                new RemoteMenu.Item(RemoteMenu.ActionPointer, "Вид указателя", "2"),
++                new RemoteMenu.Item(RemoteMenu.ActionHints, "Показать подсказки", "7"),
++                new RemoteMenu.Item(RemoteMenu.ActionDiagnostics, "Диагностика", "3"),
++                new RemoteMenu.Item(RemoteMenu.ActionQuit, "Закрыть браузер", string.Empty),
+             });
+ 
+             Size screen = _window.ScreenSize;
+@@ -963,7 +964,7 @@ namespace Overscan
+             }
+ 
+             text.Append("<br/>")
+-                .Append(Theme.Text("up/down to choose · OK to pick · Return to close",
++                .Append(Theme.Text("↑/↓ — выбрать · OK — открыть · Назад — закрыть",
+                                    22, Theme.InkMuted));
+ 
+             _menuLabel.Text = text.ToString();
+@@ -1307,6 +1308,12 @@ namespace Overscan
+ 
+             switch (parts[0])
+             {
++                case "open-address":
++                    if (_atHome && Store.IsGenerated(_web.Url))
++                    {
++                        OpenAddressBar();
++                    }
++                    break;
+                 case "probe":
+                     // ua, innerWidth, innerHeight, dpr, title, url
+                     _lastProbe = string.Join("  |  ", parts, 1, parts.Length - 1);
+@@ -1362,6 +1369,15 @@ namespace Overscan
+         private void OnKeyDown(object sender, EvasKeyEventArgs e)
+         {
+             string key = e.KeyName;
++            if (_addressEntry != null)
++            {
++                if (key == RemoteKeys.Back)
++                {
++                    CloseAddressEntry();
++                    e.Flags |= EvasEventFlag.OnHold;
++                }
++                return;
++            }
+ 
+             // Same rule as the NUI build: the bar shows for the buttons that change
+             // something it names — back, menu, a numbered shortcut — and stays down
+@@ -1430,6 +1446,11 @@ namespace Overscan
+                 return;
+             }
+ 
++            if (_atHome && HandleStartKey(key))
++            {
++                return;
++            }
++
+             switch (key)
+             {
+                 case RemoteKeys.Left:
+@@ -1462,9 +1483,11 @@ namespace Overscan
+                     break;
+ 
+                 case RemoteKeys.Search:
+-                case RemoteKeys.Num0:
+                     RunAction(RemoteMenu.ActionAddress);
+                     break;
++                case RemoteKeys.Num0:
++                    OpenAddressGrid();
++                    break;
+ 
+                 case RemoteKeys.Num1:
+                     RunAction(RemoteMenu.ActionIdentity);
+@@ -2144,7 +2167,81 @@ namespace Overscan
+ 
+         private void OpenAddressBar()
+         {
+-            _keyboard.Open(KeyboardTarget.Address, _cachedUrl == "-" ? string.Empty : _cachedUrl);
++            if (_addressEntry != null)
++            {
++                return;
++            }
++            try
++            {
++                Size screen = _window.ScreenSize;
++                _addressEntry = new Entry(_window)
++                {
++                    Geometry = new Rect(72, 120, screen.Width - 144, 92),
++                    IsSingleLine = true,
++                    IsEditable = true,
++                    PredictionAllowed = false
++                };
++                _addressEntry.Activated += CommitAddressEntry;
++                _addressEntry.Show();
++                _addressEntry.RaiseTop();
++                _addressEntry.SetFocus(true);
++                _addressEntry.ShowInputPanel();
++            }
++            catch (Exception)
++            {
++                CloseAddressEntry();
++                OpenAddressGrid();
++            }
++        }
++
++        private void CommitAddressEntry(object sender, EventArgs e)
++        {
++            if (_addressEntry == null)
++            {
++                return;
++            }
++            string address = Entry.ConvertMarkupToUtf8(_addressEntry.Text ?? string.Empty);
++            CloseAddressEntry();
++            if (!string.IsNullOrWhiteSpace(address))
++            {
++                Navigate(address);
++            }
++        }
++
++        private void CloseAddressEntry()
++        {
++            Entry entry = _addressEntry;
++            if (entry == null)
++            {
++                return;
++            }
++            _addressEntry = null;
++            entry.Activated -= CommitAddressEntry;
++            entry.HideInputPanel();
++            entry.Unrealize();
++            _window.SetFocus(true);
++        }
++
++        private void OpenAddressGrid()
++        {
++            _keyboard.Open(KeyboardTarget.Address, _atHome || _cachedUrl == "-" ? string.Empty : _cachedUrl);
++        }
++
++        private bool HandleStartKey(string key)
++        {
++            int step;
++            switch (key)
++            {
++                case RemoteKeys.Left:
++                case RemoteKeys.Up: step = -1; break;
++                case RemoteKeys.Right:
++                case RemoteKeys.Down: step = 1; break;
++                case RemoteKeys.Ok:
++                case RemoteKeys.OkKeypad: step = 0; break;
++                default: return false;
++            }
++            _web.Eval("if(window.clearTvStart)window.clearTvStart(" + step + ");");
++            return true;
+         }
+ 
+         private void ToggleKeyRouting()
+diff --git a/src/elm/ElmKeyboard.cs b/src/elm/ElmKeyboard.cs
+index b191b7a..2a95ad4 100644
+--- a/src/elm/ElmKeyboard.cs
++++ b/src/elm/ElmKeyboard.cs
+@@ -402,9 +402,9 @@ namespace Overscan
+         {
+             switch (target)
+             {
+-                case KeyboardTarget.Address: return "Go to";
+-                case KeyboardTarget.Favourite: return "Keep as a tile";
+-                default: return "Type into page";
++                case KeyboardTarget.Address: return "Адрес сайта";
++                case KeyboardTarget.Favourite: return "Добавить в избранное";
++                default: return "Ввод на странице";
+             }
+         }
+ 
+@@ -420,6 +420,10 @@ namespace Overscan
+         {
+             switch (key)
+             {
++                case "GO": return "Открыть";
++                case "close": return "Закрыть";
++                case "clear": return "Очистить";
++                case "space": return "Пробел";
+                 case KeyboardLayouts.CycleKey: return KeyboardLayouts.Name;
+                 case KeyboardLayouts.SymbolsKey: return KeyboardLayouts.Symbols ? "abc" : "sym";
+                 case KeyboardLayouts.ShiftKey: return KeyboardLayouts.Shift ? "SHIFT" : "shift";
+diff --git a/src/elm/Program.cs b/src/elm/Program.cs
+index 2fcfeec..2beff60 100644
+--- a/src/elm/Program.cs
++++ b/src/elm/Program.cs
+@@ -10,10 +10,6 @@ namespace Overscan
+ 
+         private static void Main(string[] args)
+         {
+-            // First statement in the process: on a locked-down TV this socket is
+-            // the only way to find out anything at all (see DiagServer).
+-            DiagServer.Start();
+-
+             // Breadcrumbs before anything else that can die natively: a crash that
+             // takes the process down leaves no log and no socket, and the last line
+             // on disk is then the only thing that says where it happened. The
+@@ -78,11 +74,6 @@ namespace Overscan
+                 Breadcrumbs.Drop("FATAL in Main: " + ex.GetType().Name + ": " + ex.Message);
+                 DiagLog.Add("stack: " + ex.StackTrace);
+ 
+-                // Stay alive so the report can still be read over :8081. Without
+-                // this the process exits and takes the only diagnostic channel
+-                // with it.
+-                DiagLog.Add("holding process open for diagnostics");
+-                Thread.Sleep(Timeout.Infinite);
+             }
+         }
+     }

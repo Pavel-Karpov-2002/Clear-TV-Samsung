@@ -11,7 +11,7 @@
       label: /^(кинопоиск|kinopoisk)([ .-]*(hd|онлайн-кинотеатр)|:\s*кино и сериалы)?$/i
     },
     ivi: { ids: ['FD7JrMU4L1.ivi'], label: /^(иви|ivi)([ .-]*(ru|онлайн-кинотеатр))?$/i },
-    browser: { ids: ['org.tizen.browser'] },
+    browser: { ids: ['org.apps2samsung.overscan', 'org.tizen.browser'] },
     store: { ids: ['org.volt.apps', 'com.samsung.tv.store'] }
   };
 
