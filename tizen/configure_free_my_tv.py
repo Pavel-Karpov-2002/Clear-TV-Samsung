@@ -45,6 +45,9 @@ def configure(source, target):
         settings = json.loads(config.rstrip().removesuffix(";"))
         settings["shelfApps"] = SHELF
         settings["homeButton"] = True
+        settings["showCrypto"] = False
+        settings["showWeather"] = False
+        settings["samsungLite"] = True
         manifest = original.read("config.xml").decode("utf-8")
         profile = '    <tizen:profile name="tv-samsung"/>'
         manifest = replace_once(manifest, profile, APP_CONTROL + profile)
@@ -54,13 +57,29 @@ def configure(source, target):
         index = replace_once(index, '<div id="buttons"></div>',
                              '<div id="buttons"></div><div id="clear-tv-ram" hidden></div>')
         index = replace_once(index, "</body>", '<script src="clear-tv-ram.js"></script>\n</body>')
+        tv_script = replace_once(
+            original.read("tv.js").decode("utf-8"),
+            "  if (tizen2 || oldWebos || ((webos || samsung) && lowMemory)) {",
+            "  if ((samsung && CONFIG.samsungLite) || tizen2 || oldWebos || ((webos || samsung) && lowMemory)) {",
+        )
+        data_script = replace_once(
+            original.read("data.js").decode("utf-8"),
+            "weather: function () { return pick('weather', true); },",
+            "weather: function () { return pick('weather', CONFIG.showWeather !== false); },",
+        )
+        data_script = replace_once(
+            data_script,
+            "    if (fetchingWeather || (now - weatherAt < 30 * 60000 && now >= weatherAt)) return;",
+            "    if (!Prefs.weather() || fetchingWeather || (now - weatherAt < 30 * 60000 && now >= weatherAt)) return;",
+        )
         changed = {
             "config.js": header + prefix + json.dumps(settings) + ";\n",
             "config.xml": manifest,
             "index.html": index,
             "home.css": original.read("home.css").decode("utf-8") + RAM_CSS,
+            "data.js": data_script,
             "tv.js": replace_once(
-                original.read("tv.js").decode("utf-8"),
+                tv_script,
                 "  var HUB_IDS = {",
                 "  var HUB_IDS = {\n    'LuOVXzgX7A.kpTizen': '111399000037', 'FD7JrMU4L1.ivi': '111199000746',",
             ),
