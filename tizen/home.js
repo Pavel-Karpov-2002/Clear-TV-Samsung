@@ -9,8 +9,10 @@
   var help = byId('app-help');
   var settingsButton = byId('settings-button');
   var tiles = Array.prototype.slice.call(document.querySelectorAll('.tile'));
+  var features = Array.prototype.slice.call(document.querySelectorAll('.feature'));
+  var lastFeature = features[0];
   var storageKey = 'cleartv.appearance';
-  var preferences = { light: false, motion: true };
+  var preferences = { light: true, motion: true };
   var activeSheet = null;
   var previousFocus = null;
   var lastTile = tiles[0];
@@ -90,7 +92,8 @@
     window.TV.open(key, function (opened) {
       if (current !== request || opened) return;
       var browser = key === 'browser';
-      byId('app-help-title').textContent = browser ? 'Браузер не открылся' : 'Не удалось открыть «' + button.textContent + '»';
+      var name = button.textContent || button.querySelector('img').alt;
+      byId('app-help-title').textContent = browser ? 'Браузер не открылся' : 'Не удалось открыть «' + name + '»';
       byId('app-help-text').textContent = browser
         ? 'Откройте «Интернет» через Smart Hub. Доступность браузера зависит от модели.'
         : 'Если приложение ещё не установлено, найдите его по названию в магазине Samsung.';
@@ -124,6 +127,10 @@
     tile.addEventListener('focus', function () { lastTile = tile; });
     tile.addEventListener('click', function () { openApp(tile); });
   });
+  features.forEach(function (feature) {
+    feature.addEventListener('focus', function () { lastFeature = feature; });
+    feature.addEventListener('click', function () { openApp(feature); });
+  });
 
   document.addEventListener('keydown', function (event) {
     var key = event.keyCode;
@@ -139,21 +146,31 @@
       if (!event.repeat) focused.click();
       return;
     }
-    if (activeSheet && (key === 38 || key === 40 || key === 9)) {
+    if (activeSheet && (key === 9 || (key >= 37 && key <= 40))) {
       event.preventDefault();
       var rows = Array.prototype.slice.call(activeSheet.querySelectorAll('button:not([hidden])'));
+      var index = rows.indexOf(focused);
+      if (activeSheet === settings && key !== 9) {
+        var offset = { 37: -1, 38: -2, 39: 1, 40: 2 }[key];
+        var next = index + offset;
+        if ((key === 37 && index % 2 === 0) || (key === 39 && index % 2 === 1)) return;
+        if (rows[next]) rows[next].focus();
+        return;
+      }
+      if (key === 37 || key === 39) return;
       var step = key === 38 || (key === 9 && event.shiftKey) ? -1 : 1;
-      rows[(rows.indexOf(focused) + rows.length + step) % rows.length].focus();
+      rows[(index + rows.length + step) % rows.length].focus();
       return;
     }
     if (activeSheet || key < 37 || key > 40) return;
     event.preventDefault();
-    if (key === 38) settingsButton.focus();
-    if (key === 40) lastTile.focus();
-    var position = tiles.indexOf(focused);
+    var row = features.indexOf(focused) === -1 ? tiles : features;
+    if (key === 38 && focused !== settingsButton) (row === tiles ? lastFeature : settingsButton).focus();
+    if (key === 40 && focused !== lastTile) (focused === settingsButton ? lastFeature : lastTile).focus();
+    var position = row.indexOf(focused);
     if (position !== -1 && (key === 37 || key === 39)) {
       var target = position + (key === 37 ? -1 : 1);
-      tiles[Math.max(0, Math.min(target, tiles.length - 1))].focus();
+      row[Math.max(0, Math.min(target, row.length - 1))].focus();
     }
   });
 

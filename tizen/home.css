@@ -180,3 +180,55 @@ button:focus {
 .box p { margin: 0 18px 24px; color: #e3e7f1; font-size: 28px; line-height: 1.4; }
 .box p[role='status'] { margin: 16px 18px 0; }
 .box p:empty, #status:empty { display: none; }
+
+/* FreeTV-style home and quick settings. */
+#title { top: 72px; left: 84px; }
+#settings-button { right: 84px; top: 78px; }
+.home-caption { position: absolute; left: 86px; top: 202px; font-size: 34px; font-weight: 600; }
+.features {
+  position: absolute;
+  display: flex;
+  top: 278px;
+  left: 84px;
+  right: 84px;
+  height: 440px;
+}
+.feature {
+  flex: 1;
+  border-radius: 24px;
+  margin-right: 28px;
+  font-size: 55px;
+  font-weight: 700;
+  color: white;
+  box-shadow: 0 15px 36px rgba(15, 19, 30, 0.20);
+}
+.feature:last-child { margin-right: 0; }
+.feature.youtube { flex: 2.25; background: linear-gradient(120deg, #68142a, #250d1e); }
+.feature.kinopoisk { background: linear-gradient(138deg, #a74826, #482734); }
+.feature.ivi { background: linear-gradient(138deg, #a63a68, #4c2148); }
+.feature img { width: 53%; max-height: 65%; object-fit: contain; }
+.light #stage { background: linear-gradient(145deg, #e4e7ec, #b9c2d0 68%, #e5e6eb); }
+
+.shelf {
+  left: 350px;
+  top: 838px;
+  width: 1220px;
+  height: 174px;
+  padding: 0 35px;
+  border-radius: 52px;
+}
+.shelf li { margin-right: 20px; }
+.tile { width: 214px; height: 116px; font-size: 28px; }
+#status { top: 742px; left: 84px; }
+
+#settings .box { left: 330px; top: 209px; width: 1260px; padding: 34px; }
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.settings-grid .row {
+  height: 140px;
+  margin: 0;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.settings-grid .row:focus { background: rgba(255, 255, 255, 0.19); }
+.settings-grid .value { display: block; position: static; margin-top: 8px; font-size: 25px; }

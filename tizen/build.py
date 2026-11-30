@@ -11,7 +11,7 @@ SOURCE = Path(__file__).resolve().parent
 OUT = SOURCE.parent / "out"
 FILES = (
     "config.xml", "icon.png", "index.html", "home.css",
-    "home.js", "tv.js", "settings.png",
+    "home.js", "tv.js", "settings.png", "youtube.png",
 )
 LICENSES = (
     "LICENSE", "licenses/Free-My-TV-MIT.txt", "licenses/LICENSE-material-symbols.txt",
