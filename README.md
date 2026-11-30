@@ -25,7 +25,7 @@ python tizen/build.py --sign ИМЯ_ПРОФИЛЯ
 
 Первая команда создаёт пакет для проверки содержимого. Вторая создаёт `out/Clear-TV-Samsung.wgt` для установки с действительным профилем подписи. Для просмотра меню на компьютере можно открыть `tizen/index.html` в браузере.
 
-После проверки резервной копии подключите целевой телевизор к Tizen Studio по Wi‑Fi с помощью Developer Mode. Установите подписанный пакет и найдите Clear TV в списке приложений. Для обновления Clear TV используйте тот же профиль автора. Для возврата к обычному экрану Samsung достаточно выйти из Clear TV или удалить приложение через «Приложения → Настройки». [Подключение телевизора](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html) · [Профиль сертификатов](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/creating-certificates.html)
+После проверки резервной копии откройте «Домой → Приложения → Настройки приложений» (шестерёнка). Введите `12345` физическими или экранными цифрами. Включите Developer Mode, введите локальный IP компьютера в поле Host PC IP и перезапустите телевизор. Подключите его к Tizen Studio по Wi‑Fi, установите подписанный пакет и найдите Clear TV в списке приложений. Для обновления Clear TV используйте тот же профиль автора. Для возврата к обычному экрану Samsung достаточно выйти из Clear TV или удалить приложение через «Приложения → Настройки». [Подключение телевизора](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html) · [Профиль сертификатов](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/creating-certificates.html)
 
 ## Штатные настройки Samsung
 
