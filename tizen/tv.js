@@ -10,7 +10,7 @@
       ids: ['LuOVXzgX7A.kpTizen'],
       label: /^(кинопоиск|kinopoisk)([ .-]*(hd|онлайн-кинотеатр)|:\s*кино и сериалы)?$/i
     },
-    ivi: { ids: [], label: /^(иви|ivi)([ .-]*(ru|онлайн-кинотеатр))?$/i },
+    ivi: { ids: ['FD7JrMU4L1.ivi'], label: /^(иви|ivi)([ .-]*(ru|онлайн-кинотеатр))?$/i },
     browser: { ids: ['org.tizen.browser'] },
     store: { ids: ['org.volt.apps', 'com.samsung.tv.store'] }
   };

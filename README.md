@@ -1,6 +1,6 @@
 # Clear TV Samsung
 
-Русский домашний экран на базе [FreeTV](https://github.com/PharmaJava/FreeTV) для Samsung Smart TV. Целевая модель для первой проверки — **UE65BU8000UXCE**, серия BU8000 2022 года, Tizen 6.5, ПО **T-KSU2EBDEUC-1720.7**. Доступность системных действий и запуск приложений на этом телевизоре ещё предстоит проверить. [Поддержка модели](https://www.samsung.com/kz_ru/support/model/UE65BU8000UXCE/) · [Платформы Samsung](https://developer.samsung.com/smarttv/develop/specifications/tv-model-groups.html)
+Русский домашний экран на базе [FreeTV](https://github.com/PharmaJava/FreeTV) для Samsung Smart TV. Установка и отрисовка проверены на **UE65BU8000UXCE**, серия BU8000 2022 года, Tizen 6.5, ПО **T-KSU2EBDEUC-1720.7**. На проверенном телевизоре установлены все четыре приложения, включая штатный браузер, и доступен Samsung Apps. [Поддержка модели](https://www.samsung.com/kz_ru/support/model/UE65BU8000UXCE/) · [Платформы Samsung](https://developer.samsung.com/smarttv/develop/specifications/tv-model-groups.html)
 
 На экране пять плиток: YouTube, Кинопоиск, Иви, штатный браузер «Интернет» и магазин Samsung Apps. В настройках доступны светлая и тёмная темы, переключатель анимации и переход к системному меню. Стрелки перемещают фокус, OK открывает выбранный пункт, «Назад» закрывает окно или возвращает в Tizen.
 
