@@ -1,0 +1,6 @@
+/out/
+__pycache__/
+*.wgt
+*.p12
+*.pfx
+profiles.xml

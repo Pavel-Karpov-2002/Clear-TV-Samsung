@@ -1,0 +1,182 @@
+/* The stage, glass shelf and settings sheet are adapted from FreeTV's home/home.css (MIT). */
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b0b0d;
+}
+
+body {
+  color: #f5f5f7;
+  font-family: Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+[hidden] { display: none !important; }
+
+#stage {
+  position: absolute;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: linear-gradient(#1c1c1e, #0b0b0d);
+  -webkit-transform-origin: 0 0;
+  transform-origin: 0 0;
+}
+
+.light #stage { background: linear-gradient(#f5f5f7, #e2e2e7); color: #1d1d1f; }
+
+#settings-button {
+  position: absolute;
+  top: 82px;
+  right: 132px;
+  height: 76px;
+  padding: 0 32px;
+  border-radius: 38px;
+  background: rgba(128, 128, 138, 0.20);
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.settings-icon {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  margin-right: 14px;
+  vertical-align: -6px;
+}
+
+.light .settings-icon { filter: brightness(0.2); }
+
+#title {
+  position: absolute;
+  left: 136px;
+  top: 296px;
+  margin: 0;
+  font-size: 76px;
+  line-height: 1.12;
+  font-weight: 600;
+}
+
+.shelf {
+  position: absolute;
+  left: 120px;
+  top: 468px;
+  display: flex;
+  align-items: center;
+  width: 1680px;
+  height: 246px;
+  margin: 0;
+  padding: 0 40px;
+  box-sizing: border-box;
+  border-radius: 62px;
+  background: linear-gradient(rgba(50, 50, 56, 0.74), rgba(24, 24, 28, 0.70));
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  list-style: none;
+}
+
+.light .shelf {
+  background: linear-gradient(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.58));
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.shelf li { margin-right: 22px; }
+.shelf li:last-child { margin-right: 0; }
+
+.tile {
+  width: 302px;
+  height: 156px;
+  border-radius: 26px;
+  background: #424450;
+  color: #fff;
+  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.22);
+  font-size: 34px;
+  font-weight: 700;
+  transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.tile.youtube { background: #ae1430; }
+.tile.kinopoisk { background: #a84011; }
+.tile.ivi { background: #7d2c58; }
+.tile.browser { background: #245d90; }
+
+button:focus {
+  outline: none;
+  box-shadow: 0 0 0 4px #d4e7ff, 0 12px 32px rgba(0, 0, 0, 0.36);
+}
+
+.light #home button:focus { box-shadow: 0 0 0 4px #203b65, 0 12px 32px rgba(0, 0, 0, 0.22); }
+.tile:focus { transform: scale(1.07); }
+.no-motion .tile { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile { transition: none; }
+}
+
+#status {
+  position: absolute;
+  top: 760px;
+  left: 136px;
+  right: 136px;
+  font-size: 32px;
+}
+
+.sheet {
+  z-index: 3;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.66);
+  color: #fff;
+  visibility: hidden;
+}
+
+.sheet.open { visibility: visible; }
+
+.sheet .box {
+  position: absolute;
+  left: 560px;
+  top: 236px;
+  width: 800px;
+  border-radius: 40px;
+  padding: 30px 30px 26px;
+  box-sizing: border-box;
+  background: linear-gradient(rgba(34, 36, 44, 0.96), rgba(18, 20, 26, 0.97));
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.box h2 { margin: 0; padding: 6px 18px 24px; font-size: 42px; line-height: 1.1; }
+
+.box .row {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 70px;
+  margin-bottom: 8px;
+  border-radius: 20px;
+  padding: 0 24px;
+  text-align: left;
+  font-size: 30px;
+  font-weight: 600;
+}
+
+.box .row:focus {
+  background: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 0 0 3px rgba(212, 231, 255, 0.85);
+}
+
+.box .value { position: absolute; right: 24px; color: #dce8fd; font-weight: 400; }
+.box p { margin: 0 18px 24px; color: #e3e7f1; font-size: 28px; line-height: 1.4; }
+.box p[role='status'] { margin: 16px 18px 0; }
+.box p:empty, #status:empty { display: none; }
