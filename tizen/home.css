@@ -232,3 +232,36 @@ button:focus {
 }
 .settings-grid .row:focus { background: rgba(255, 255, 255, 0.19); }
 .settings-grid .value { display: block; position: static; margin-top: 8px; font-size: 25px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+#settings-button { width: 72px; padding: 0; background: rgba(255, 255, 255, 0.18); }
+.light #settings-button { background: rgba(255, 255, 255, 0.65); }
+#settings-button img { margin: 0; vertical-align: middle; }
+.features { top: 260px; height: 436px; }
+.feature, .feature.youtube, .feature.kinopoisk, .feature.ivi {
+  position: relative;
+  background-color: #252631;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+}
+.feature.youtube { background-image: url('screening.jpg'); }
+.feature.kinopoisk { background-image: url('city.jpg'); }
+.feature.ivi { background-image: url('theater.jpg'); }
+.feature span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -57px;
+  font-size: 33px;
+  text-align: left;
+  color: #f5f5f7;
+}
+.light .feature span { color: #1d1d1f; }
+#status { top: 754px; }
+.shelf { top: 840px; }
+.tile.youtube { color: transparent; background: #a31232 url('youtube.png') center / 72% auto no-repeat; }
+.compact .shelf { transform: scale(.86); transform-origin: center bottom; }
+.settings-grid .row { height: 180px; vertical-align: top; padding-top: 65px; }
+.settings-grid .row img { position: absolute; width: 34px; height: 34px; left: 24px; top: 22px; }
+.box p.settings-hint { margin: 22px 0 0; font-size: 22px; color: #b8bfcb; }

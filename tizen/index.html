@@ -11,14 +11,14 @@
   <main id="stage">
     <section id="home" aria-labelledby="title">
       <button id="settings-button" type="button" aria-haspopup="dialog">
-        <img class="settings-icon" src="settings.png" alt="">Настройки
+        <img class="settings-icon" src="settings.png" alt=""><span class="sr-only">Настройки Clear TV</span>
       </button>
       <h1 id="title">Clear TV</h1>
       <div class="home-caption">Приложения</div>
       <div class="features" aria-label="Смотреть">
-        <button type="button" class="feature youtube" data-app="youtube"><img src="youtube.png" alt="YouTube"></button>
-        <button type="button" class="feature kinopoisk" data-app="kinopoisk">Кинопоиск</button>
-        <button type="button" class="feature ivi" data-app="ivi">Иви</button>
+        <button type="button" class="feature youtube" data-app="youtube"><span>YouTube</span></button>
+        <button type="button" class="feature kinopoisk" data-app="kinopoisk"><span>Кинопоиск</span></button>
+        <button type="button" class="feature ivi" data-app="ivi"><span>Иви</span></button>
       </div>
       <ul id="platter" class="shelf" aria-label="Приложения и магазин">
         <li><button type="button" class="tile youtube" data-app="youtube">YouTube</button></li>
@@ -34,12 +34,13 @@
       <div class="box">
         <h2 id="settings-title">Быстрые настройки</h2>
         <div class="settings-grid">
-        <button class="row" id="theme" type="button">Оформление <span id="theme-value" class="value"></span></button>
-        <button class="row" id="motion" type="button">Анимация <span id="motion-value" class="value"></span></button>
-        <button class="row" id="system-settings" type="button">Настройки телевизора</button>
-        <button class="row" id="settings-close" type="button">Назад</button>
+          <button class="row" id="theme" type="button"><img src="sunny.png" alt="">Оформление<span id="theme-value" class="value"></span></button>
+          <button class="row" id="motion" type="button"><img src="calm.png" alt="">Анимация<span id="motion-value" class="value"></span></button>
+          <button class="row" id="dock-size" type="button"><img src="apps.png" alt="">Размер панели<span id="dock-value" class="value"></span></button>
+          <button class="row" id="settings-close" type="button"><img src="home.png" alt="">Назад</button>
         </div>
         <p id="settings-status" role="status" aria-live="polite"></p>
+        <p class="settings-hint">OK — выбрать · Назад — закрыть</p>
       </div>
     </section>
 

@@ -12,7 +12,7 @@
   var features = Array.prototype.slice.call(document.querySelectorAll('.feature'));
   var lastFeature = features[0];
   var storageKey = 'cleartv.appearance';
-  var preferences = { light: true, motion: true };
+  var preferences = { light: true, motion: true, compact: false };
   var activeSheet = null;
   var previousFocus = null;
   var lastTile = tiles[0];
@@ -24,6 +24,7 @@
     if (saved) {
       preferences.light = saved.light === true;
       preferences.motion = saved.motion !== false;
+      preferences.compact = saved.compact === true;
     }
   } catch (error) {
     // A restriction on local storage should not prevent the home screen from opening.
@@ -40,8 +41,10 @@
   function renderPreferences() {
     document.body.classList.toggle('light', preferences.light);
     document.body.classList.toggle('no-motion', !preferences.motion);
+    document.body.classList.toggle('compact', preferences.compact);
     byId('theme-value').textContent = preferences.light ? 'Светлое' : 'Тёмное';
     byId('motion-value').textContent = preferences.motion ? 'Включена' : 'Выключена';
+    byId('dock-value').textContent = preferences.compact ? 'Компактная' : 'Обычная';
   }
 
   function togglePreference(key) {
@@ -92,7 +95,7 @@
     window.TV.open(key, function (opened) {
       if (current !== request || opened) return;
       var browser = key === 'browser';
-      var name = button.textContent || button.querySelector('img').alt;
+      var name = button.textContent.trim();
       byId('app-help-title').textContent = browser ? 'Браузер не открылся' : 'Не удалось открыть «' + name + '»';
       byId('app-help-text').textContent = browser
         ? 'Откройте «Интернет» через Smart Hub. Доступность браузера зависит от модели.'
@@ -111,15 +114,7 @@
   });
   byId('theme').addEventListener('click', function () { togglePreference('light'); });
   byId('motion').addEventListener('click', function () { togglePreference('motion'); });
-  byId('system-settings').addEventListener('click', function () {
-    var current = ++request;
-    byId('settings-status').textContent = '';
-    window.TV.settings(function (opened) {
-      if (current === request && !opened) {
-        byId('settings-status').textContent = 'Откройте настройки через меню телевизора.';
-      }
-    });
-  });
+  byId('dock-size').addEventListener('click', function () { togglePreference('compact'); });
   byId('settings-close').addEventListener('click', closeSheet);
   byId('help-close').addEventListener('click', closeSheet);
   byId('help-store').addEventListener('click', function () { openStore(byId('help-status')); });
