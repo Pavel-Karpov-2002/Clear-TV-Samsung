@@ -6,7 +6,10 @@
   var application = tizen && tizen.application;
   var sources = {
     youtube: { ids: ['9Ur5IzDKqV.TizenYouTube', '111299001912'], label: /^youtube$/i },
-    kinopoisk: { ids: [], label: /^(кинопоиск|kinopoisk)([ .-]*(hd|онлайн-кинотеатр))?$/i },
+    kinopoisk: {
+      ids: ['LuOVXzgX7A.kpTizen'],
+      label: /^(кинопоиск|kinopoisk)([ .-]*(hd|онлайн-кинотеатр)|:\s*кино и сериалы)?$/i
+    },
     ivi: { ids: [], label: /^(иви|ivi)([ .-]*(ru|онлайн-кинотеатр))?$/i },
     browser: { ids: ['org.tizen.browser'] },
     store: { ids: ['org.volt.apps', 'com.samsung.tv.store'] }
