@@ -1,61 +1,42 @@
 # Clear TV Samsung
 
-## Free My TV 1.5.0 для Samsung BU8000
+Домашний экран для Samsung Smart TV с крупными часами, пейзажем и стеклянной панелью приложений. Интерфейс рассчитан на управление стрелками, OK и «Назад» на пульте. Целевая модель — **UE65BU8000UXCE**, 2022 год, **Tizen 6.5**, прошивка **T-KSU2EBDEUC-1720.7**.
 
-`python tizen/configure_free_my_tv.py FreeMyTV-tizen.wgt FreeMyTV-configured.wgt` готовит пакет на базе [официального релиза Free My TV](https://github.com/simbasjungles/free-my-tv/releases/tag/v1.5.0). Скрипт задаёт пять приложений нижней панели, включает режим возврата Free My TV после выхода из запущенного из неё приложения и добавляет индикатор занятой ОЗУ. Перед установкой подпишите пакет тем же авторским профилем и сохраните имя файла предыдущей установки.
+![Главный экран Clear TV](docs/screenshots/01-home.jpg)
 
-Home управляется Samsung. Режим возврата Free My TV отслеживает видимость запущенного приложения. После нажатия Home Smart Hub может показаться на короткое время. Home из самой оболочки открывает Smart Hub. Режим можно отключить в настройках оболочки.
+[Панель управления](docs/screenshots/02-controls.jpg) · [Lo-Fi радио](docs/screenshots/03-radio.jpg)
 
-Сборка использует облегчённый режим Free My TV без теней и переходов при перемещении фокуса. Погода и котировки выключены по умолчанию. Их можно включить через настройки оболочки.
+Скриншоты сделаны в Edge. В браузере проверены навигация, фокус, панели, сохранение оформления и воспроизведение Lo-Fi. Вызовы приложений, HDMI и Samsung Home проверены с имитацией API. Для версии 0.3.0 установка и управление с физического пульта на этом телевизоре ещё не проверены.
 
-Русский домашний экран на базе [FreeTV](https://github.com/PharmaJava/FreeTV) для Samsung Smart TV. Установка и отрисовка проверены на **UE65BU8000UXCE**, серия BU8000 2022 года, Tizen 6.5, ПО **T-KSU2EBDEUC-1720.7**. На проверенном телевизоре установлены все четыре приложения, включая штатный браузер, и доступен Samsung Apps. [Поддержка модели](https://www.samsung.com/kz_ru/support/model/UE65BU8000UXCE/) · [Платформы Samsung](https://developer.samsung.com/smarttv/develop/specifications/tv-model-groups.html)
+## Что открывает лаунчер
 
-Внизу расположена панель с YouTube, Кинопоиском, Иви, браузером и магазином Samsung Apps. Крупные карточки со статичными иллюстрациями открывают три видеосервиса. В быстрых настройках Clear TV можно сменить тему, отключить анимацию и уменьшить нижнюю панель. Стрелки перемещают фокус, OK открывает выбранный пункт, «Назад» закрывает окно или возвращает в Tizen.
+- **YouTube + SponsorBlock** открывает установленный [TizenTube Cobalt](https://github.com/reisxd/TizenTube/blob/main/docs/README.md). Пакет TizenTube устанавливается отдельно.
+- **Lo-Fi радио** включает Chillhop Beats или Peaceful Piano. Музыка продолжает играть при закрытии панели в Clear TV. «Чёрный экран» скрывает интерфейс плеера, следующая кнопка возвращает изображение.
+- **Horizon**, **Кинопоиск**, **Иви** и **Samsung Apps** открываются через Tizen. Установите нужные приложения для своего региона. [Horizon для Samsung](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser)
+- **HDMI** показывает подключённые входы через TVWindow. «Назад» возвращает лаунчер. Если прошивка ограничивает TVWindow, используйте выбор источника в Smart Hub. [Описание TVWindow](https://developer.samsung.com/smarttv/develop/api-references/tizen-web-device-api-references/tvwindow-api.html)
+- **DNS-фильтр** содержит сведения о сетевой фильтрации. Для Pi-hole используйте файл [pihole-blocklist.txt](tizen/blocklists/pihole-blocklist.txt). В исходном списке есть домены Samsung OTN, поэтому его применение может повлиять на обновления. Проверяйте список в своём DNS-фильтре перед включением. [CleanYourTV Samsung](https://github.com/smartjaganrao/cleanyourtv-samsung/tree/4b16007e7af75db153aff06c3ec8a73368660039/blocklists)
 
-Плитка «Браузер» сначала пробует открыть браузер Clear TV на базе Overscan. При отсутствии приложения открывается штатный «Интернет». Исходный патч браузера привязан к [Overscan build-363c881](https://github.com/Apps2Samsung/Overscan/tree/build-363c881). Сборка для Tizen 6.x использует отдельный TPK и тот же профиль подписи Samsung.
+## Сборка и просмотр
 
-```powershell
-git clone --branch build-363c881 https://github.com/Apps2Samsung/Overscan.git Overscan
-git -C Overscan apply ../browser/overscan-remote.patch
-dotnet build Overscan/Overscan6/Overscan6.csproj -c Debug
-```
-
-Кнопка «Домой» открывает Smart Hub. Чтобы сделать Clear TV доступным с этого экрана, откройте «Приложения → Настройки», выберите Clear TV и используйте «Добавить на главный экран», если Samsung предлагает эту команду. Автозапуск последнего приложения проверен после обычного выключения и включения этого телевизора.
-
-Оболочка отрисовывает меню из локальных файлов и только при выборе ищет нужное приложение. В её пакете отсутствуют сетевые разрешения, IPTV, виджеты, рекомендации, фоновая загрузка и проверка обновлений. Скорость штатного браузера и загрузки самого телевизора требуется оценить на устройстве.
-
-YouTube, Кинопоиск и Иви устанавливаются из Samsung Apps при наличии в каталоге региона. При ошибке запуска оболочка предлагает открыть магазин. Если Tizen отклоняет прямой переход в магазин, его можно открыть через «Домой → Приложения». Для системных настроек также остаётся меню Samsung. [Установка приложений Samsung](https://www.samsung.com/kz_ru/tvs/smart-tv/samsung-tv-apps/) · [Кинопоиск](https://www.kinopoisk.ru/special/smart-tv-stub/tutorial/) · [Иви](https://ask.ivi.ru/knowledge-bases/10/articles/41552-dlya-kakih-pristavok-platform-ili-operatsionnyih-sistem-est-prilozheniya-ivi)
-
-## Резервная копия перед изменениями
-
-1. На телевизоре подключите USB-накопитель и откройте «Все настройки → Поддержка → Режим обслуживания → Копирование данных». Выберите USB, запустите копирование и дождитесь подтверждения. Для самого копирования достаточно этого пункта меню. На ПК сохраните вторую копию экспортированных файлов и проверьте, что они читаются. [Инструкция Samsung по копированию и восстановлению](https://www.samsung.com/ru/support/tv-audio-video/maintenance-mode-tv/)
-2. Если пользуетесь эфирными каналами, отдельно экспортируйте их список на FAT32 через настройки трансляции. Сохраните список установленных приложений и текущие значения настроек приватности, обновлений и запуска, которые собираетесь менять. [Экспорт каналов Samsung](https://www.samsung.com/ru/support/tv-audio-video/menu-item-in-broadcasting-settings-has-greyed-out/)
-3. Резервная копия Samsung охватывает поддерживаемые настройки экрана, звука и системы. Полного образа внутренней памяти, приложений и их данных штатное копирование не создаёт. На странице модели отдельно доступен официальный USB-пакет ПО 1720.7. Его наличие не гарантирует возможность переустановки той же версии или отката. [Загрузки Samsung](https://www.samsung.com/kz_ru/support/model/UE65BU8000UXCE/)
-
-## Сборка и установка оболочки
-
-Из папки репозитория выполните:
+Откройте [tizen/index.html](tizen/index.html) в браузере для предпросмотра. Стрелки перемещают фокус, Enter открывает выбранный пункт, Escape возвращает назад.
 
 ```powershell
 python tizen/build.py
 python tizen/build.py --sign ИМЯ_ПРОФИЛЯ
 ```
 
-Первая команда создаёт пакет для проверки содержимого. Вторая создаёт `out/Clear-TV-Samsung.wgt` для установки с действительным профилем подписи. Для просмотра меню на компьютере можно открыть `tizen/index.html` в браузере.
+Первая команда собирает `out/Clear-TV-Samsung-unsigned.wgt`. Вторая создаёт `out/Clear-TV-Samsung.wgt` с профилем подписи в Tizen Studio. Для установки используйте Samsung TV Certificate с DUID телевизора и Developer Mode. [Подключение телевизора](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html) · [Подпись и установка с Tizen Studio](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/command-line-interface.html)
 
-После проверки резервной копии откройте «Домой → Приложения → Настройки приложений» (шестерёнка). Введите `12345` физическими или экранными цифрами. Включите Developer Mode, введите локальный IP компьютера в поле Host PC IP и перезапустите телевизор. Подключите его к Tizen Studio по Wi‑Fi, установите подписанный пакет и найдите Clear TV в списке приложений. Для обновления Clear TV используйте тот же профиль автора. Для возврата к обычному экрану Samsung достаточно выйти из Clear TV или удалить приложение через «Приложения → Настройки». [Подключение телевизора](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html) · [Профиль сертификатов](https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/creating-certificates.html)
+## Кнопка Home и Vetro
 
-## Штатные настройки Samsung
+Clear TV можно запускать из списка приложений. Если на телевизоре уже работает Vetro с поддержкой переназначения Home, выберите **Clear TV** в разделе **Launcher → Custom launcher**. Чтобы вернуть обычное действие кнопки, выключите этот режим в Vetro. Оставьте Samsung Home включённым в Vetro.
 
-Clear TV устанавливается как приложение рядом с Smart Hub. Системные параметры меняются через меню самого телевизора:
+Пункт **Samsung Home** в Clear TV пытается открыть штатный экран Samsung через API приложений. Если прошивка отклоняет запуск, выключение Custom launcher возвращает вызов Smart Hub кнопкой Home. Работа переназначения подтверждена пользователями на близких моделях, включая BU8002. Для UE65BU8000UXCE она пока не подтверждена. [Режим Custom launcher](https://github.com/andrearicci93/vetro/blob/main/CHANGELOG.md) · [Таблица совместимости](https://github.com/andrearicci93/vetro#reports-by-model)
 
-- «Поддержка → Обновление ПО → Автообновление». Отключите, если нужен ручной контроль над обновлением прошивки.
-- Проверьте параметры Smart Hub и автозапуска последнего приложения. Если модель позволяет запускать так Clear TV, проверьте результат после выключения и включения телевизора. Кнопка «Домой» управляется системой Samsung.
-- В разделе условий и конфиденциальности проверьте службы информации о просмотре (ACR) и настройки персонализации рекламы. Значения меняйте по отдельности, проверяя магазин и нужные приложения.
-- Ненужные приложения удаляйте через настройки Samsung Apps, если для них доступна кнопка удаления.
+## Источники и лицензии
 
-[Автообновление](https://www.samsung.com/ru/support/tv-audio-video/how-to-troubleshoot-the-samsung-tv-that-keeps-turning-on-by-itself/) · [Smart Hub](https://www.samsung.com/ie/support/tv-audio-video/2022-how-to-disable-autorun-smart-hub/) · [ACR](https://www.samsung.com/us/support/answer/ANS10010616/) · [Удаление приложений](https://www.samsung.com/ru/support/tv-audio-video/how-to-delete-app-on-samsung-tv/)
-
-## Лицензии
-
-Основа дизайна и обращения к Tizen взята из [FreeTV на коммите 2938b09](https://github.com/PharmaJava/FreeTV/tree/2938b09f1f781c2636c13ba9a5babbb6d4204fd0). Исходные условия MIT сохранены в `LICENSE` и `licenses/Free-My-TV-MIT.txt`. Значок настроек Material Symbols распространяется по Apache 2.0, текст лицензии находится в `licenses/LICENSE-material-symbols.txt`.
+- Визуальный референс — режим Night Scenes в [tvOS Launcher](https://github.com/techgenius1/tvOS-Launcher). В Clear TV собственная реализация интерфейса для Tizen.
+- Обои [night-lake.jpg](tizen/night-lake.jpg) созданы встроенным ImageGen по запросу «Фотореалистичный пейзаж Доломитовых Альп в синий час для телеэкрана 16:9. Горный гребень справа, спокойное небо слева, отражение гор в озере, серо-синие и приглушённые лавандовые тона, лёгкий розово-золотой свет у горизонта».
+- Списки DNS и адреса радиостанций взяты из [CleanYourTV Samsung](https://github.com/smartjaganrao/cleanyourtv-samsung/tree/4b16007e7af75db153aff06c3ec8a73368660039) под [MIT](licenses/CleanYourTV-MIT.txt).
+- Поиск и запуск приложений опираются на код предыдущей версии Clear TV и [FreeTV](https://github.com/PharmaJava/FreeTV/tree/2938b09f1f781c2636c13ba9a5babbb6d4204fd0). Условия MIT сохранены в [LICENSE](LICENSE).
+- Документация предыдущего интерфейса и скрипта Free My TV доступна в [версии a0f6f91](https://github.com/Pavel-Karpov-2002/Clear-TV-Samsung/tree/a0f6f91e5d6b18a13657d8c6d8c359201c9e8fe5).

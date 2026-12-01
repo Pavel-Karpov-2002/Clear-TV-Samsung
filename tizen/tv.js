@@ -1,86 +1,91 @@
-/* Samsung app discovery, launch and settings, adapted from FreeTV's home/tv.js (MIT). */
+/* Samsung app discovery and launch adapted from FreeTV's home/tv.js (MIT). */
 (function () {
   'use strict';
 
   var tizen = window.tizen;
   var application = tizen && tizen.application;
-  var sources = {
-    youtube: { ids: ['9Ur5IzDKqV.TizenYouTube', '111299001912'], label: /^youtube$/i },
-    kinopoisk: {
-      ids: ['LuOVXzgX7A.kpTizen'],
-      label: /^(кинопоиск|kinopoisk)([ .-]*(hd|онлайн-кинотеатр)|:\s*кино и сериалы)?$/i
+  var apps = {
+    youtube: {
+      ids: ['xvvl3S1TT1.TizenTubeStandalone'],
+      label: /^tizen\s*(tube)/i
     },
-    ivi: { ids: ['FD7JrMU4L1.ivi'], label: /^(иви|ivi)([ .-]*(ru|онлайн-кинотеатр))?$/i },
-    browser: { ids: ['org.apps2samsung.overscan', 'org.tizen.browser'] },
-    store: { ids: ['org.volt.apps', 'com.samsung.tv.store'] }
+    kinopoisk: { ids: ['LuOVXzgX7A.kpTizen'], label: /^(кинопоиск|kinopoisk)\b|^кинопоиск/i },
+    ivi: { ids: ['FD7JrMU4L1.ivi'], label: /^(иви|ivi)(\s|:|$)/i },
+    browser: { ids: ['org.horizon.tvbrowser'], label: /^(horizon|горизонт)$/i },
+    store: { ids: ['com.samsung.tv.store', 'org.volt.apps'] }
   };
 
   function launchIds(ids, done) {
     var index = 0;
     function next() {
-      if (!application || index === ids.length) {
-        done(false);
-        return;
-      }
-      var id = ids[index++];
-      try {
-        application.launch(id, function () { done(true); }, next);
-      } catch (error) {
-        next();
-      }
+      if (!application || index === ids.length) { done(false); return; }
+      try { application.launch(ids[index++], function () { done(true); }, next); }
+      catch (error) { next(); }
     }
     next();
   }
 
   function open(key, done) {
-    var source = sources[key];
-    if (!application || !source) {
-      done(false);
-      return;
-    }
+    var app = apps[key];
+    if (!application || !app) { done(false); return; }
     function launch(list) {
-      var ids = [];
-      list.forEach(function (app) {
-        if (!app.id || app.show === false) return;
-        if (source.ids.indexOf(app.id) !== -1 || (source.label && source.label.test((app.name || '').trim()))) {
-          if (ids.indexOf(app.id) === -1) ids.push(app.id);
+      var ids = app.ids.slice();
+      list.forEach(function (installed) {
+        if (installed.id && installed.show !== false && app.label.test((installed.name || '').trim())) {
+          if (ids.indexOf(installed.id) < 0) ids.push(installed.id);
         }
       });
-      launchIds(ids.concat(source.ids.filter(function (id) { return ids.indexOf(id) === -1; })), done);
+      launchIds(ids, done);
     }
-    if (!source.label) {
-      launchIds(source.ids, done);
-      return;
-    }
-    try {
-      application.getAppsInfo(launch, function () { launch([]); });
-    } catch (error) {
-      launch([]);
-    }
+    if (!app.label) { launchIds(app.ids, done); return; }
+    try { application.getAppsInfo(launch, function () { launch([]); }); }
+    catch (error) { launch([]); }
   }
 
   function settings(done) {
-    if (!application) {
-      done(false);
-      return;
-    }
-    function menu() { launchIds(['org.tizen.menu'], done); }
+    if (!application) { done(false); return; }
+    function fallback() { launchIds(['org.tizen.menu'], done); }
     try {
       var control = new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/setting');
-      application.launchAppControl(control, null, function () { done(true); }, menu);
-    } catch (error) {
-      menu();
+      application.launchAppControl(control, null, function () { done(true); }, fallback);
+    } catch (error) { fallback(); }
+  }
+
+  function smartHub(done) {
+    launchIds(['com.samsung.tv.home.media', 'com.samsung.tv.csfs'], done);
+  }
+
+  function inputs(done) {
+    if (!tizen || !tizen.systeminfo || !tizen.tvwindow) { done([]); return; }
+    try {
+      tizen.systeminfo.getPropertyValue('VIDEOSOURCE', function (sources) {
+        done(sources.connected.filter(function (source) { return source.type === 'HDMI'; }));
+      }, function () { done([]); });
+    } catch (error) { done([]); }
+  }
+
+  function showInput(source, done) {
+    function fail() { done(false); }
+    function show() {
+      try {
+        tizen.tvwindow.show(function () { done(true); }, fail, ['0%', '0%', '100%', '100%'], 'MAIN', 'BEHIND');
+      } catch (error) { fail(); }
     }
+    try { tizen.tvwindow.setSource(source, show, fail, 'MAIN'); }
+    catch (error) { fail(); }
+  }
+
+  function hideInput() {
+    try { tizen.tvwindow.hide(function () {}, function () {}, 'MAIN'); } catch (error) {}
   }
 
   function back() {
     if (!application) return;
-    try {
-      application.getCurrentApplication().exit();
-    } catch (error) {
-      // Samsung's Home button is still available.
-    }
+    try { application.getCurrentApplication().exit(); } catch (error) {}
   }
 
-  window.TV = { available: !!application, open: open, settings: settings, back: back };
+  window.TV = {
+    available: !!application, open: open, settings: settings, smartHub: smartHub,
+    inputs: inputs, showInput: showInput, hideInput: hideInput, back: back
+  };
 }());

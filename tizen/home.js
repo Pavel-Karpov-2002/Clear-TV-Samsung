@@ -3,174 +3,317 @@
 
   function byId(id) { return document.getElementById(id); }
 
+  var TV = window.TV;
   var stage = byId('stage');
   var home = byId('home');
-  var settings = byId('settings');
-  var help = byId('app-help');
-  var settingsButton = byId('settings-button');
-  var tiles = Array.prototype.slice.call(document.querySelectorAll('.tile'));
-  var features = Array.prototype.slice.call(document.querySelectorAll('.feature'));
-  var lastFeature = features[0];
-  var storageKey = 'cleartv.appearance';
-  var preferences = { light: true, motion: true, compact: false };
-  var activeSheet = null;
-  var previousFocus = null;
-  var lastTile = tiles[0];
-  var request = 0;
-  var storeHint = 'Нажмите «Домой» на пульте и откройте «Приложения» в Smart Hub.';
+  var overlay = byId('overlay');
+  var blackout = byId('blackout');
+  var audio = byId('audio');
+  var stationButtons = Array.from(byId('radio').querySelectorAll('[data-station]'));
+  var frames = [];
+  var lastTile = byId('first-tile');
+  var activeStation = null;
+  var audioAttempt = 0;
+  var inputBusy = false;
+  var watchingInput = false;
+  var launchPending = false;
+  var warm = false;
+  var dateFormatter = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', month: 'long', day: 'numeric' });
+  var clockFormatter = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  var stations = {
+    lofi: { name: 'Lofi Chillhop Beats', url: 'https://play.streamafrica.net/lofiradio' },
+    piano: { name: 'Peaceful Piano', url: 'https://stream.zeno.fm/0r0xa792kwzuv' }
+  };
+  var appErrors = {
+    youtube: 'Установите TizenTube Cobalt. Плитка открывает именно клиент с SponsorBlock.',
+    browser: 'Установите Horizon для Samsung Tizen 6.5.',
+    kinopoisk: 'Проверьте, установлен ли Кинопоиск из магазина Samsung.',
+    ivi: 'Проверьте, установлено ли Иви из магазина Samsung.',
+    store: 'Откройте раздел «Приложения» в штатном Smart Hub.'
+  };
 
-  try {
-    var saved = JSON.parse(localStorage.getItem(storageKey));
-    if (saved) {
-      preferences.light = saved.light === true;
-      preferences.motion = saved.motion !== false;
-      preferences.compact = saved.compact === true;
-    }
-  } catch (error) {
-    // A restriction on local storage should not prevent the home screen from opening.
-  }
-
-  function sizeStage() {
-    var scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-    stage.style.left = Math.round((window.innerWidth - 1920 * scale) / 2) + 'px';
-    stage.style.top = Math.round((window.innerHeight - 1080 * scale) / 2) + 'px';
-    stage.style.webkitTransform = 'scale(' + scale + ')';
+  function resize() {
+    var scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.left = Math.round((innerWidth - 1920 * scale) / 2) + 'px';
+    stage.style.top = Math.round((innerHeight - 1080 * scale) / 2) + 'px';
     stage.style.transform = 'scale(' + scale + ')';
   }
 
-  function renderPreferences() {
-    document.body.classList.toggle('light', preferences.light);
-    document.body.classList.toggle('no-motion', !preferences.motion);
-    document.body.classList.toggle('compact', preferences.compact);
-    byId('theme-value').textContent = preferences.light ? 'Светлое' : 'Тёмное';
-    byId('motion-value').textContent = preferences.motion ? 'Включена' : 'Выключена';
-    byId('dock-value').textContent = preferences.compact ? 'Компактная' : 'Обычная';
+  function tick() {
+    var now = new Date();
+    byId('date').textContent = dateFormatter.format(now);
+    byId('clock').textContent = clockFormatter.format(now);
   }
 
-  function togglePreference(key) {
-    preferences[key] = !preferences[key];
-    renderPreferences();
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(preferences));
-    } catch (error) {
-      byId('settings-status').textContent = 'Оформление сохранится до выхода из приложения.';
-    }
+  function renderScene() {
+    document.body.classList.toggle('warm', warm);
+    byId('scene-value').textContent = warm ? 'Тёплый закат' : 'Синие сумерки';
   }
 
-  function showSheet(sheet, button) {
-    previousFocus = document.activeElement;
-    activeSheet = sheet;
+  function toggleScene() {
+    warm = !warm;
+    renderScene();
+    try { localStorage.setItem('cleartv.warm-scene', String(warm)); } catch (error) {}
+  }
+
+  function currentSheet() {
+    return frames.length ? frames[frames.length - 1].sheet : null;
+  }
+
+  function buttonsWithin(container) {
+    return Array.from(container.querySelectorAll('button:not(:disabled)')).filter(function (button) {
+      return !!button.getClientRects().length;
+    });
+  }
+
+  function openSheet(id) {
+    var previous = currentSheet();
+    var sheet = byId(id);
+    frames.push({ sheet: sheet, focus: document.activeElement });
+    if (previous) previous.hidden = true;
     home.setAttribute('aria-hidden', 'true');
+    home.inert = true;
+    overlay.hidden = false;
     sheet.hidden = false;
-    sheet.classList.add('open');
-    button.focus();
+    buttonsWithin(sheet)[0].focus();
+    if (id === 'inputs') refreshInputs(sheet);
+  }
+
+  function refreshInputs(sheet) {
+    var status = byId('input-status');
+    var list = byId('input-list');
+    list.textContent = '';
+    status.textContent = 'Поиск подключённых входов…';
+    TV.inputs(function (sources) {
+      if (currentSheet() !== sheet) return;
+      var hint = !TV.available ? 'Входы доступны в приложении на телевизоре.' : 'Подключите устройство или выберите вход через Smart Hub.';
+      status.textContent = sources.length ? 'Выберите вход' : hint;
+      sources.forEach(function (source) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'card';
+        button.textContent = 'HDMI ' + source.number;
+        button.addEventListener('click', function () { showInput(source); });
+        list.appendChild(button);
+      });
+      if (sources.length) list.firstElementChild.focus();
+    });
+  }
+
+  function showInput(source) {
+    if (inputBusy || watchingInput) return;
+    inputBusy = true;
+    byId('input-status').textContent = 'Открываем HDMI ' + source.number + '…';
+    TV.showInput(source, function (opened) {
+      inputBusy = false;
+      if (!opened) {
+        byId('input-status').textContent = 'Выберите HDMI через штатный Smart Hub.';
+        return;
+      }
+      stopRadio();
+      watchingInput = true;
+      document.body.classList.add('input-view');
+      home.hidden = true;
+      overlay.hidden = true;
+    });
+  }
+
+  function leaveInput() {
+    TV.hideInput();
+    watchingInput = false;
+    document.body.classList.remove('input-view');
+    home.hidden = false;
+    overlay.hidden = false;
+    byId('input-status').textContent = 'Выберите вход';
+    buttonsWithin(currentSheet())[0].focus();
   }
 
   function closeSheet() {
-    request++;
-    activeSheet.hidden = true;
-    activeSheet.classList.remove('open');
-    activeSheet = null;
-    home.removeAttribute('aria-hidden');
-    previousFocus.focus();
+    if (!frames.length || inputBusy) return;
+    var frame = frames.pop();
+    frame.sheet.hidden = true;
+    var previous = currentSheet();
+    if (previous) previous.hidden = false;
+    else {
+      overlay.hidden = true;
+      home.removeAttribute('aria-hidden');
+      home.inert = false;
+    }
+    if (!frame.focus.disabled) frame.focus.focus();
+    else buttonsWithin(previous || home)[0].focus();
   }
 
-  function openStore(status) {
-    var current = ++request;
-    status.textContent = '';
-    window.TV.open('store', function (opened) {
-      if (current === request && !opened) status.textContent = storeHint;
-    });
+  function message(title, details) {
+    byId('message-title').textContent = title;
+    byId('message-text').textContent = details;
+    openSheet('message');
   }
 
-  function openApp(button) {
-    var key = button.getAttribute('data-app');
-    var status = byId('status');
-    if (key === 'store') {
-      openStore(status);
+  function requestLaunch(start, label, details) {
+    if (launchPending) return;
+    if (!TV.available) {
+      message(label, 'В браузере показан интерфейс. Это действие доступно на телевизоре.');
       return;
     }
-    var current = ++request;
-    status.textContent = '';
-    window.TV.open(key, function (opened) {
-      if (current !== request || opened) return;
-      var browser = key === 'browser';
-      var name = button.textContent.trim();
-      byId('app-help-title').textContent = browser ? 'Браузер не открылся' : 'Не удалось открыть «' + name + '»';
-      byId('app-help-text').textContent = browser
-        ? 'Откройте «Интернет» через Smart Hub. Доступность браузера зависит от модели.'
-        : 'Если приложение ещё не установлено, найдите его по названию в магазине Samsung.';
-      byId('help-status').textContent = '';
-      byId('help-store').hidden = browser;
-      showSheet(help, byId(browser ? 'help-close' : 'help-store'));
+    launchPending = true;
+    var origin = currentSheet();
+    start(function (opened) {
+      launchPending = false;
+      if (!opened && currentSheet() === origin) message(label, details);
     });
   }
 
-  settingsButton.addEventListener('click', function () {
-    request++;
-    byId('status').textContent = '';
-    byId('settings-status').textContent = '';
-    showSheet(settings, byId('theme'));
-  });
-  byId('theme').addEventListener('click', function () { togglePreference('light'); });
-  byId('motion').addEventListener('click', function () { togglePreference('motion'); });
-  byId('dock-size').addEventListener('click', function () { togglePreference('compact'); });
-  byId('settings-close').addEventListener('click', closeSheet);
-  byId('help-close').addEventListener('click', closeSheet);
-  byId('help-store').addEventListener('click', function () { openStore(byId('help-status')); });
-  tiles.forEach(function (tile) {
-    tile.addEventListener('focus', function () { lastTile = tile; });
-    tile.addEventListener('click', function () { openApp(tile); });
-  });
-  features.forEach(function (feature) {
-    feature.addEventListener('focus', function () { lastFeature = feature; });
-    feature.addEventListener('click', function () { openApp(feature); });
+  function renderRadio(status) {
+    byId('radio-status').textContent = status;
+    byId('panel-radio').textContent = activeStation ? stations[activeStation].name : 'Музыка и фон';
+    byId('radio-stop').disabled = !activeStation;
+    stationButtons.forEach(function (button) {
+      button.setAttribute('aria-pressed', String(button.dataset.station === activeStation));
+    });
+  }
+
+  function stopRadio(status) {
+    audioAttempt++;
+    activeStation = null;
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    renderRadio(status || 'Выберите станцию');
+    if (document.activeElement === byId('radio-stop')) stationButtons[0].focus();
+  }
+
+  function playRadio(key) {
+    if (activeStation === key) { stopRadio(); return; }
+    var attempt = ++audioAttempt;
+    activeStation = key;
+    audio.src = stations[key].url;
+    renderRadio('Подключение к станции…');
+    audio.play().catch(function () {
+      if (attempt === audioAttempt) stopRadio('Поток недоступен. Попробуйте другую станцию.');
+    });
+  }
+
+  function toggleBlackout() {
+    if (blackout.hidden) {
+      overlay.hidden = true;
+      home.hidden = true;
+      blackout.hidden = false;
+      blackout.firstElementChild.focus();
+    } else {
+      blackout.hidden = true;
+      home.hidden = false;
+      overlay.hidden = false;
+      byId('radio').querySelector('[data-action=blackout]').focus();
+    }
+  }
+
+  function moveOnSheet(direction) {
+    var buttons = buttonsWithin(currentSheet());
+    var focused = document.activeElement;
+    if (buttons.indexOf(focused) < 0) { buttons[0].focus(); return; }
+    var from = focused.getBoundingClientRect();
+    var horizontal = direction === 37 || direction === 39;
+    var sign = direction === 37 || direction === 38 ? -1 : 1;
+    var best = null;
+    var bestScore = Infinity;
+    buttons.forEach(function (button) {
+      if (button === focused) return;
+      var to = button.getBoundingClientRect();
+      var dx = (to.left + to.right - from.left - from.right) / 2;
+      var dy = (to.top + to.bottom - from.top - from.bottom) / 2;
+      var main = (horizontal ? dx : dy) * sign;
+      var cross = Math.abs(horizontal ? dy : dx);
+      if (main <= 1 || (horizontal && cross > 20)) return;
+      var score = main + cross * 2;
+      if (score < bestScore) { bestScore = score; best = button; }
+    });
+    if (best) best.focus();
+  }
+
+  var actions = {
+    back: closeSheet,
+    stop: function () { stopRadio(); },
+    blackout: toggleBlackout,
+    scene: toggleScene,
+    settings: function () {
+      requestLaunch(TV.settings, 'Настройки ТВ', 'Откройте настройки через меню Samsung.');
+    },
+    home: function () {
+      requestLaunch(TV.smartHub, 'Samsung Home', 'Используйте кнопку Home. Если она переназначена, штатный экран можно открыть из меню Vetro.');
+    }
+  };
+
+  stage.addEventListener('click', function (event) {
+    var button = event.target.closest('button');
+    if (!button || inputBusy) return;
+    var data = button.dataset;
+    if (data.open) openSheet(data.open);
+    if (data.action) actions[data.action]();
+    if (data.station) playRadio(data.station);
+    if (data.app) {
+      requestLaunch(function (done) { TV.open(data.app, done); }, button.getAttribute('aria-label') || button.textContent.trim(), appErrors[data.app]);
+    }
   });
 
+  var dock = Array.from(home.querySelectorAll('.tile'));
+  var panel = byId('panel-button');
+  home.addEventListener('focusin', function (event) {
+    if (dock.indexOf(event.target) !== -1) lastTile = event.target;
+  });
   document.addEventListener('keydown', function (event) {
     var key = event.keyCode;
     var focused = document.activeElement;
-    if (key === 10009 || key === 27) {
+    if (!blackout.hidden) { event.preventDefault(); if (!event.repeat) toggleBlackout(); return; }
+    if (key === 27 || key === 10009) {
       event.preventDefault();
-      if (activeSheet) closeSheet();
-      else window.TV.back();
+      if (event.repeat) return;
+      if (watchingInput) leaveInput();
+      else if (currentSheet()) closeSheet();
+      else TV.back();
       return;
     }
+    if (inputBusy || watchingInput) return;
     if (key === 13 && focused.tagName === 'BUTTON') {
       event.preventDefault();
       if (!event.repeat) focused.click();
       return;
     }
-    if (activeSheet && (key === 9 || (key >= 37 && key <= 40))) {
+    if (key === 9) {
       event.preventDefault();
-      var rows = Array.prototype.slice.call(activeSheet.querySelectorAll('button:not([hidden])'));
-      var index = rows.indexOf(focused);
-      if (activeSheet === settings && key !== 9) {
-        var offset = { 37: -1, 38: -2, 39: 1, 40: 2 }[key];
-        var next = index + offset;
-        if ((key === 37 && index % 2 === 0) || (key === 39 && index % 2 === 1)) return;
-        if (rows[next]) rows[next].focus();
-        return;
-      }
-      if (key === 37 || key === 39) return;
-      var step = key === 38 || (key === 9 && event.shiftKey) ? -1 : 1;
-      rows[(index + rows.length + step) % rows.length].focus();
+      var buttons = buttonsWithin(currentSheet() || home);
+      var step = event.shiftKey ? -1 : 1;
+      buttons[(buttons.indexOf(focused) + step + buttons.length) % buttons.length].focus();
       return;
     }
-    if (activeSheet || key < 37 || key > 40) return;
+    if (key < 37 || key > 40) return;
     event.preventDefault();
-    var row = features.indexOf(focused) === -1 ? tiles : features;
-    if (key === 38 && focused !== settingsButton) (row === tiles ? lastFeature : settingsButton).focus();
-    if (key === 40 && focused !== lastTile) (focused === settingsButton ? lastFeature : lastTile).focus();
-    var position = row.indexOf(focused);
-    if (position !== -1 && (key === 37 || key === 39)) {
-      var target = position + (key === 37 ? -1 : 1);
-      row[Math.max(0, Math.min(target, row.length - 1))].focus();
-    }
+    if (currentSheet()) { moveOnSheet(key); return; }
+    if (key === 38) { panel.focus(); return; }
+    if (focused === panel) { if (key === 40) lastTile.focus(); return; }
+    var index = dock.indexOf(focused);
+    var next = index + (key === 37 ? -1 : 1);
+    if ((key === 37 || key === 39) && dock[next]) dock[next].focus();
   });
 
-  window.addEventListener('resize', sizeStage);
-  sizeStage();
-  renderPreferences();
+  audio.addEventListener('playing', function () {
+    if (activeStation && !audio.paused) renderRadio('В эфире · ' + stations[activeStation].name);
+  });
+  audio.addEventListener('waiting', function () {
+    if (activeStation && !audio.paused) renderRadio('Буферизация…');
+  });
+  audio.addEventListener('error', function () {
+    if (activeStation && audio.error) stopRadio('Поток недоступен. Попробуйте другую станцию.');
+  });
+  audio.addEventListener('ended', function () {
+    if (activeStation) stopRadio('Соединение прервано. Выберите станцию снова.');
+  });
+
+  try { warm = localStorage.getItem('cleartv.warm-scene') === 'true'; } catch (error) {}
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+  resize();
+  tick();
+  setInterval(tick, 1000 * 15);
+  renderScene();
   lastTile.focus();
 }());
