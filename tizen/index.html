@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; media-src https:; font-src 'self'; object-src 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; media-src https:; connect-src http://127.0.0.1:8099; font-src 'self'; object-src 'none'; base-uri 'none'">
   <title>Clear TV</title>
   <link rel="stylesheet" href="home.css">
   <script defer src="tv.js"></script>
   <script defer src="settings.js"></script>
+  <script defer src="vetro-picture.js"></script>
+  <script defer src="connections.js"></script>
   <script defer src="home.js"></script>
 </head>
 <body>
@@ -25,6 +27,12 @@
         <div id="date" class="date"></div>
         <time id="clock"></time>
       </section>
+        <aside class="connections-dock" aria-label="Подключения">
+          <div id="connection-tiles"></div>
+          <button id="all-connections" class="rail-tile rail-all" data-open="inputs" aria-label="Все подключения">
+            <i class="symbol" aria-hidden="true">devices</i><span>Подключения</span>
+          </button>
+        </aside>
       <div class="dock-area">
         <nav class="dock" aria-label="Избранное">
           <button id="first-tile" class="tile youtube" data-app="youtube" aria-label="YouTube + SponsorBlock">
@@ -58,10 +66,10 @@
         <div class="quick-grid">
           <button class="quick-pill" data-quick="wifi"><i class="symbol blue" aria-hidden="true">wifi</i><span><strong>Wi-Fi</strong><small id="wifi-summary">Подключение</small></span></button>
           <button class="quick-pill" data-quick="bluetooth"><i class="symbol blue" aria-hidden="true">bluetooth</i><span><strong>Bluetooth</strong><small>Устройства и звук</small></span></button>
-          <button class="quick-pill" data-native="deviceCare"><i class="symbol" aria-hidden="true">monitor</i><span><strong>Диагностика</strong><small>Обслуживание ТВ</small></span></button>
-          <button class="quick-pill" data-native="pictureMode"><i class="symbol" aria-hidden="true">palette</i><span><strong>Изображение</strong><small>Режим экрана</small></span></button>
+          <button class="quick-pill" data-open="memory"><i class="symbol" aria-hidden="true">memory</i><span><strong>ОЗУ</strong><small id="ram-summary">Системная память</small><span id="ram-bar" class="ram-meter" aria-hidden="true" hidden><span></span></span></span></button>
+          <button class="quick-pill" data-action="picture"><i class="symbol" aria-hidden="true">palette</i><span><strong>Изображение</strong><small>Настройки экрана</small></span></button>
           <button class="quick-pill" data-quick="sound"><i class="symbol" aria-hidden="true">volume_up</i><span><strong>Звук</strong><small id="audio-summary">Громкость и выход</small></span></button>
-          <button class="quick-pill" data-native="sleep"><i class="symbol" aria-hidden="true">sleep</i><span><strong>Таймер сна</strong><small>Автоотключение ТВ</small></span></button>
+          <button class="quick-pill" data-action="sleep"><i class="symbol" aria-hidden="true">sleep</i><span><strong>Таймер сна</strong><small>Автоотключение ТВ</small></span></button>
           <button class="quick-pill" data-native="accessibility"><i class="symbol gold" aria-hidden="true">help</i><span><strong>Доступность</strong><small>Зрение и слух</small></span></button>
           <button class="quick-pill" data-native="screenOff"><i class="symbol coral" aria-hidden="true">power_settings_new</i><span><strong>Экран</strong><small>Отключение экрана</small></span></button>
         </div>
@@ -97,6 +105,30 @@
         </div>
       </section>
 
+      <section id="picture-controls" class="sheet settings-dialog" role="dialog" aria-modal="true" aria-labelledby="picture-heading" hidden>
+        <h1 id="picture-heading">Изображение</h1>
+        <p id="picture-status" class="sheet-subtitle" role="status"></p>
+        <div id="picture-rows" class="station-list picture-options"></div>
+        <div class="sheet-actions">
+          <button class="close" data-native="expertPicture">Меню Samsung</button>
+          <button class="close" data-action="back">Назад</button>
+        </div>
+      </section>
+
+      <section id="picture-value" class="sheet settings-dialog" role="dialog" aria-modal="true" aria-labelledby="picture-value-title" hidden>
+        <h1 id="picture-value-title"></h1>
+        <div class="picture-stepper">
+          <button class="close" data-picture-step="-1" aria-label="Уменьшить значение">−</button>
+          <output id="picture-draft" aria-live="polite"></output>
+          <button class="close" data-picture-step="1" aria-label="Увеличить значение">+</button>
+        </div>
+        <p id="picture-save-status" class="sheet-subtitle" role="status"></p>
+        <div class="sheet-actions">
+          <button class="close" data-action="savePicture">Применить</button>
+          <button class="close" data-action="back">Назад</button>
+        </div>
+      </section>
+
       <section id="setting-detail" class="sheet settings-dialog" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
         <h1 id="detail-title"></h1>
         <p class="sheet-subtitle">Путь в меню «Все настройки»</p>
@@ -125,21 +157,58 @@
           <button class="close" data-action="back">Назад</button>
         </div>
       </section>
-      <section id="inputs" class="sheet" role="dialog" aria-modal="true" aria-labelledby="inputs-title" hidden>
-        <h1 id="inputs-title">Источники</h1>
+      <section id="inputs" class="sheet settings-dialog inputs-sheet" role="dialog" aria-modal="true" aria-labelledby="inputs-title" hidden>
+        <h1 id="inputs-title">Подключения</h1>
         <p id="input-status" class="sheet-subtitle" role="status"></p>
-        <div id="input-list" class="station-list"></div>
+        <div id="input-list" class="station-list picture-options"></div>
+        <div class="input-phones">
+          <button class="card phone-card" data-phone="galaxy"><i class="symbol" aria-hidden="true">smartphone</i><span><strong>Samsung Galaxy</strong><small>Smart View</small></span></button>
+          <button class="card phone-card" data-phone="iphone"><i class="symbol" aria-hidden="true">cast</i><span><strong>iPhone</strong><small>AirPlay 2</small></span></button>
+        </div>
         <button class="close" data-action="back">Назад</button>
       </section>
-      <section id="apps" class="sheet" role="dialog" aria-modal="true" aria-labelledby="apps-title" hidden>
-        <h1 id="apps-title">Приложения</h1>
-        <div class="panel-grid">
-          <button class="card" data-app="youtube"><strong>YouTube + SponsorBlock</strong></button>
-          <button class="card" data-open="radio"><strong>Lo-Fi радио</strong></button>
-          <button class="card" data-app="browser"><strong>Horizon</strong></button>
-          <button class="card" data-app="kinopoisk"><strong>Кинопоиск</strong></button>
-          <button class="card" data-app="ivi"><strong>Иви</strong></button>
-          <button class="card" data-app="store"><strong>Samsung Apps</strong></button>
+
+      <section id="connection-detail" class="sheet settings-dialog" role="dialog" aria-modal="true" aria-labelledby="connection-title" hidden>
+        <h1 id="connection-title"></h1>
+        <p id="connection-status" class="sheet-subtitle"></p>
+        <label class="connection-label" for="connection-name">Название в Clear TV</label>
+        <input id="connection-name" type="text" maxlength="28" autocomplete="off" placeholder="Например, PlayStation">
+        <p id="connection-note" role="status"></p>
+        <div class="sheet-actions">
+          <button class="close" data-action="rememberConnection">Сохранить</button>
+          <button id="open-connection" class="close" data-action="openConnection">Открыть HDMI</button>
+          <button class="close" data-action="back">Назад</button>
+        </div>
+      </section>
+
+      <section id="phone-help" class="sheet settings-dialog" role="dialog" aria-modal="true" aria-labelledby="phone-title" hidden>
+        <h1 id="phone-title"></h1>
+        <p id="phone-instructions" class="sheet-subtitle"></p>
+        <p id="phone-path" class="native-path"></p>
+        <div class="sheet-actions">
+          <button class="close" data-action="settings">Настройки Samsung</button>
+          <button class="close" data-action="back">Назад</button>
+        </div>
+      </section>
+
+      <section id="memory" class="sheet settings-dialog" role="dialog" aria-modal="true" aria-labelledby="memory-title" hidden>
+        <h1 id="memory-title">Оперативная память</h1>
+        <p id="memory-status" class="sheet-subtitle" role="status"></p>
+        <div id="memory-meter" class="ram-meter" role="meter" aria-label="Занято ОЗУ" aria-valuemin="0" aria-valuemax="100" hidden><span></span></div>
+        <div class="sheet-actions">
+          <button class="close" data-native="deviceCare">Обслуживание ТВ</button>
+          <button class="close" data-action="back">Назад</button>
+        </div>
+      </section>
+
+      <section id="apps" class="sheet apps-sheet" role="dialog" aria-modal="true" aria-labelledby="apps-title" hidden>
+        <h1 id="apps-title">Все приложения</h1>
+        <div class="apps-scroll">
+          <div id="featured-apps" class="apps-grid"></div>
+          <div id="installed-apps-section" hidden>
+            <h2>На телевизоре</h2>
+            <div id="installed-apps" class="apps-grid"></div>
+          </div>
         </div>
         <button class="close" data-action="back">Назад</button>
       </section>

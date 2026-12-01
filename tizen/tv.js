@@ -56,14 +56,61 @@
   }
 
   function inputs(done) {
-    if (!tizen || !tizen.systeminfo || !tizen.tvwindow) { done([]); return; }
+    var system = tizen && tizen.systeminfo;
+    if (!system) { done(null); return; }
     try {
-      tizen.systeminfo.getPropertyValue('VIDEOSOURCE', function (sources) {
-        done(sources.connected.filter(function (source) { return source.type === 'HDMI'; }));
+      system.getPropertyValue('VIDEOSOURCE', function (sources) {
+        try {
+          var current = null;
+          try { current = tizen.tvwindow.getSource(); } catch (error) {}
+          function map(list, connected) {
+            return (list || []).filter(function (source) {
+              return source && source.type === 'HDMI' && Number.isInteger(source.number);
+            }).map(function (source) {
+              var signal = current && current.type === 'HDMI' && current.number === source.number
+                ? current.signal : source.signal;
+              return {
+                number: source.number,
+                name: typeof source.name === 'string' ? source.name.trim() : '',
+                connected: connected,
+                signal: typeof signal === 'boolean' ? signal : null,
+                source: source
+              };
+            });
+          }
+          done(map(sources.connected, true).concat(map(sources.disconnected, false)));
+        } catch (error) { done(null); }
+      }, function () { done(null); });
+    } catch (error) { done(null); }
+  }
+
+  function memory() {
+    var system = tizen && tizen.systeminfo;
+    if (!system) return null;
+    try {
+      var total = system.getTotalMemory();
+      var available = system.getAvailableMemory();
+      if (!Number.isFinite(total) || !Number.isFinite(available) || total <= 0 || available < 0 || available > total) return null;
+      return {total: total, available: available, used: total - available};
+    } catch (error) { return null; }
+  }
+
+  function installedApps(done) {
+    if (!application) { done([]); return; }
+    var own = '';
+    try { own = application.getCurrentApplication().appInfo.id; } catch (error) {}
+    try {
+      application.getAppsInfo(function (items) {
+        done(items.filter(function (item) {
+          if (!item.id || item.id === own || item.id === 'ClearTVSam.ClearTV' || item.show !== true || !item.name) return false;
+          return !Object.keys(apps).some(function (key) {
+            var preset = apps[key];
+            return preset.ids.indexOf(item.id) >= 0 || (preset.label && preset.label.test(item.name.trim()));
+          });
+        }).sort(function (a, b) { return a.name.localeCompare(b.name, 'ru'); }));
       }, function () { done([]); });
     } catch (error) { done([]); }
   }
-
   function showInput(source, done) {
     function fail() { done(false); }
     function show() {
@@ -111,6 +158,6 @@
 
   window.TV = {
     available: !!application, open: open, settings: settings, smartHub: smartHub,
-    wifi: wifi, audio: audio, inputs: inputs, showInput: showInput, hideInput: hideInput, back: back
+    wifi: wifi, audio: audio, memory: memory, inputs: inputs, installedApps: installedApps, launchId: function (id, done) { launchIds([id], done); }, showInput: showInput, hideInput: hideInput, back: back
   };
 }());

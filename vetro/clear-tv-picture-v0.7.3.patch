@@ -1,0 +1,239 @@
+diff --git a/app/service/clear-tv-choices.js b/app/service/clear-tv-choices.js
+new file mode 100644
+index 0000000..668a907
+--- /dev/null
++++ b/app/service/clear-tv-choices.js
+@@ -0,0 +1,149 @@
++/* Control values adapted from Vetro v0.7.3 TvSettingsCards.cs (MIT). */
++'use strict';
++
++var modeNames = {
++    65536: 'Динамический', 393224: 'Динамический', 65541: 'Развлечения',
++    65537: 'Стандартный', 393216: 'Стандартный', 458753: 'Стандартный', 458756: 'Стандартный',
++    65552: 'Эко', 393227: 'Эко', 458775: 'Эко', 458776: 'Эко',
++    65542: 'Обычный', 65538: 'Кино', 393217: 'Кино',
++    65539: 'Калибровка (ночь)', 393218: 'Калибровка (ночь)',
++    65540: 'Калибровка (день)', 393219: 'Калибровка (день)',
++    589824: 'Адаптивное изображение', 589825: 'Адаптивное изображение',
++    655360: 'Filmmaker Mode', 655361: 'Filmmaker Mode'
++};
++var modeIds = [65536, 393224, 65541, 65537, 393216, 458753, 458756, 65552, 393227, 458775,
++    458776, 65542, 65538, 393217, 65539, 65540, 393218, 393219, 589824, 589825, 655360, 655361];
++var av = 'org.tizen.tv.avoc /org/tizen/tv/avoc org.tizen.tv.avoc.AvOutputControl';
++var getMode = 'busctl --timeout=3 call ' + av + ' GetPictureMode i 1';
++var getModes = 'dbus-send --system --reply-timeout=3000 --print-reply=literal --dest=' + av + '.CheckPictureModeByGroup'
++    + ' array:int32:' + modeIds.join(',') + ' int32:' + modeIds.length;
++var sleepIndex = 'memory/menu/system/time/sleeptimer/savetime';
++var sleepLeft = 'db/menu/system/time/sleeptimer/time_t';
++var sleepMinutes = [0, 30, 60, 120, 180];
++
++function create(execute) {
++    var busy = false;
++
++    function run(command, timeout) {
++        return execute(command, timeout).then(function (result) {
++            if (!result || result.exit_code || result.timed_out) throw Error('TV command failed');
++            return String(result.stdout || '');
++        });
++    }
++
++    function settingNumber(text, key) {
++        var entry = text.split(/\r?\n/).find(function (line) { return line.indexOf(key + ',') === 0; });
++        var number = entry && /value = (\d+)(?:\s*\(|\s*$)/.exec(entry);
++        return number ? Number(number[1]) : -1;
++    }
++
++    function readSleep() {
++        return run('vconftool get ' + sleepIndex + ' && vconftool get ' + sleepLeft, 5000).then(function (answer) {
++            var value = settingNumber(answer, sleepIndex);
++            var remaining = settingNumber(answer, sleepLeft);
++            if (value < 0 || value >= sleepMinutes.length || remaining < 0) throw Error('Sleep timer unavailable');
++            return {id: 'sleepTimer', value: value, remaining: remaining,
++                choices: sleepMinutes.map(function (minutes, index) {
++                    return {value: index, label: minutes ? minutes + ' мин' : 'Выкл.'};
++                })};
++        });
++    }
++
++    function readMode() {
++        return run(getMode, 5000).then(function (answer) {
++            var match = /^ii\s+(\d+)\s+0$/.exec(answer.trim());
++            if (!match) throw Error('Picture mode unavailable');
++            return Number(match[1]);
++        });
++    }
++
++    function offeredModes(active) {
++        return run(getModes, 5000).then(function (output) {
++            var parsed = /^\s*array\s*\[([^\]]*)\]\s*int32\s+0\s*$/.exec(output);
++            if (!parsed) throw Error('Picture mode list unavailable');
++            var flags = parsed[1].trim().split(/\s*\r?\n\s*/);
++            if (flags.length !== modeIds.length) throw Error('Incomplete picture mode list');
++            return modeIds.filter(function (value, index) { return flags[index] === 'int32 1'; });
++        }).catch(function () {
++            var basic = [65536, 65537, 65552, 65542, 65538, 655360];
++            if (modeIds.indexOf(active) !== -1 && basic.indexOf(active) === -1) basic.push(active);
++            var calls = basic.map(function (value) {
++                return 'busctl --timeout=1 call ' + av + ' CheckPictureModeByMode i ' + value + ' || echo unavailable';
++            });
++            return run('{ ' + calls.join('; ') + '; }', 9000).then(function (output) {
++                var lines = output.trim().split(/\r?\n/);
++                if (lines.length !== basic.length) return [];
++                return basic.filter(function (value, index) { return lines[index].trim() === 'i 1'; });
++            });
++        });
++    }
++
++    function readPictureMode() {
++        return readMode().then(function (active) {
++            return offeredModes(active).then(function (offered) {
++                var rows = [];
++                offered.forEach(function (value) {
++                    var label = modeNames[value];
++                    var previous = rows.find(function (item) { return item.label === label; });
++                    if (!previous) rows.push({value: value, label: label});
++                    else if (active === value) previous.value = value;
++                });
++                if (active === 327705 && rows.length) rows.unshift({value: active, label: 'Текущий режим Smart Hub', currentOnly: true});
++                if (!rows.some(function (item) { return item.value === active; })) throw Error('Current picture mode is locked');
++                return {id: 'pictureMode', value: active, choices: rows};
++            });
++        });
++    }
++
++    function setSleep(index, minutes) {
++        return run('vconftool set -f -t int ' + sleepIndex + ' ' + index
++            + ' && vconftool set -f -t string ' + sleepLeft + ' ' + minutes, 5000);
++    }
++
++    function updateSleep(before, next) {
++        return setSleep(next, sleepMinutes[next]).then(readSleep).then(function (after) {
++            if (after.value !== next || Math.abs(after.remaining - sleepMinutes[next]) > (next === 0 ? 0 : 1)) {
++                throw Error('Sleep timer readback does not match');
++            }
++            return after.value;
++        }).catch(function () {
++            return setSleep(before.value, before.remaining).then(function () { throw Error('Sleep timer change rejected'); });
++        });
++    }
++
++    function updatePictureMode(before, next) {
++        return run('busctl --timeout=5 call ' + av + ' SetPictureMode ii ' + next + ' 1', 7000).then(function (reply) {
++            if (reply.trim() !== 'i 0') throw Error('Picture mode rejected');
++            return readMode();
++        }).then(function (after) {
++            if (after !== next) throw Error('Picture mode readback does not match');
++            return after;
++        });
++    }
++
++    function write(body) {
++        if (busy) return Promise.reject(Error('Another change is in progress'));
++        busy = true;
++        var isTimer = body.id === 'sleepTimer';
++        var read = isTimer ? readSleep : readPictureMode;
++        var change = isTimer ? updateSleep : updatePictureMode;
++        return read().then(function (before) {
++            if (before.value !== body.expected) throw Error('Setting was changed');
++            var choice = before.choices.find(function (item) { return item.value === body.value && !item.currentOnly; });
++            if (!choice) throw Error('Option unavailable');
++            return change(before, choice.value);
++        }).then(function (value) {
++            return {id: body.id, value: value, verified: true};
++        }).finally(function () { busy = false; });
++    }
++
++    return {
++        recognizes: function (id) { return id === 'sleepTimer' || id === 'pictureMode'; },
++        read: function () {
++            return Promise.all([readPictureMode().catch(function () { return null; }),
++                readSleep().catch(function () { return null; })]).then(function (items) { return items.filter(Boolean); });
++        },
++        write: write
++    };
++}
++module.exports = create;
+diff --git a/app/service/clear-tv-settings.js b/app/service/clear-tv-settings.js
+new file mode 100644
+index 0000000..0fc047b
+--- /dev/null
++++ b/app/service/clear-tv-settings.js
+@@ -0,0 +1,58 @@
++/* Narrow adapter for Clear TV. Uses Vetro's existing settings whitelist and verified writes. */
++'use strict';
++
++var ids = [
++    'backlight', 'contrast', 'sharpness', 'color', 'localDimming', 'filmmakerAuto',
++    'blurReduction', 'judderReduction', 'ledClearMotion', 'hdmiBlackLevel'
++];
++
++function allowedRequest(req) {
++    var address = req.socket && req.socket.remoteAddress;
++    var headers = req.headers || {};
++    return (address === '127.0.0.1' || address === '::ffff:127.0.0.1')
++        && /^127\.0\.0\.1(?::\d+)?$/.test(headers.host || '')
++        && (headers.origin === undefined || headers.origin === 'null');
++}
++
++function create(settings, choices, send, readBody) {
++    return function (req, res) {
++        if (!allowedRequest(req)) return send(res, {error: 'TV loopback only'}, 403);
++        if (req.headers.origin === 'null') {
++            res.setHeader('Access-Control-Allow-Origin', 'null');
++            res.setHeader('Vary', 'Origin');
++        }
++        res.setHeader('Cache-Control', 'no-store');
++        if (req.method === 'OPTIONS') {
++            res.writeHead(204, {'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
++                'Access-Control-Allow-Headers': 'Content-Type'});
++            return res.end();
++        }
++        if (req.method === 'GET') {
++            return Promise.all([settings.read().catch(function () { return {items: []}; }), choices.read()]).then(function (snapshots) {
++                var items = snapshots[0].items.filter(function (row) {
++                    return ids.indexOf(row.id) !== -1 && row.writable && Number.isInteger(row.value)
++                        && Number.isInteger(row.min) && Number.isInteger(row.max)
++                        && row.value >= row.min && row.value <= row.max;
++                }).map(function (row) {
++                    return {id: row.id, value: row.value, min: row.min, max: row.max};
++                });
++                send(res, {items: items.concat(snapshots[1])});
++            }, function () { send(res, {error: 'TV settings unavailable'}, 503); });
++        }
++        if (req.method !== 'POST') return send(res, {error: 'Use GET or POST'}, 405);
++        if (!/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] || '')) {
++            return send(res, {error: 'JSON required'}, 415);
++        }
++        return readBody(req, res, function (body) {
++            if (!body || (ids.indexOf(body.id) === -1 && !choices.recognizes(body.id))
++                || !Number.isInteger(body.expected) || !Number.isInteger(body.value)) {
++                return send(res, {error: 'Invalid setting'}, 400);
++            }
++            var store = choices.recognizes(body.id) ? choices : settings;
++            store.write({id: body.id, expected: body.expected, value: body.value}).then(function (result) {
++                send(res, {verified: result.verified === true, id: result.id, value: result.value});
++            }, function () { send(res, {error: 'TV rejected the change'}, 409); });
++        }, 1024);
++    };
++}
++module.exports = create;
+diff --git a/app/service/main.js b/app/service/main.js
+index 608ad3c..6f0212b 100644
+--- a/app/service/main.js
++++ b/app/service/main.js
+@@ -764,6 +764,7 @@ function handleDebloatAction(req, res) {
+ }
+
+ var tvSettings=new TVSettings(agentExecute);
++var clearTvSettings = require('./clear-tv-settings.js')(tvSettings, require('./clear-tv-choices.js')(agentExecute), serveJson, readJsonBody);
+
+ // --- probe, app inventory, settings, remapper -----------------------------
+ // The widget UI collects data through the public Tizen/Samsung web APIs and
+@@ -1390,6 +1391,7 @@ var server = http.createServer(function (req, res) {
+     // A sandboxed plugin page carries no sign-in cookie; its URL holds a session token the plugin host checks.
+     if (PLUGIN_SESSION_API_RE.test(url)) return plugins.handle(req, res, url, serveJson, readBody);
+     if (auth.gate(req, res, url, {open: platform.status().mode === 'app-only', onPair: function () { showPairingCode(0); }})) return;
++    if (url === '/clear-tv/picture') return clearTvSettings(req, res);
+     if (url === '/plugins' || url.indexOf('/plugins/') === 0) return plugins.handle(req, res, url, serveJson, readBody);
+     if (url === '/settings-file') {
+         if (req.method !== 'GET') return serveJson(res, {error:'Use GET to save the settings'}, 405);

@@ -4,7 +4,18 @@
   function byId(id) { return document.getElementById(id); }
 
   var TV = window.TV;
+  var connections = window.HdmiConnections.create(TV);
+  var connectionSignature = '';
+  var inputsSignature = '';
+  var selectedConnection = null;
+  var appsRequest = 0;
   var catalog = window.SettingsCatalog;
+  var pictureItems = [];
+  var controlsKind = 'picture';
+  var pictureRequest = 0;
+  var activePicture = null;
+  var draftPicture = 0;
+  var pictureBusy = false;
   var assignments = {};
   var showHdmi = true;
   var selectedSection = 'control';
@@ -146,9 +157,14 @@
       row('Пейзаж', warm ? 'Тёплый закат' : 'Синие сумерки', 'action', 'scene');
       hdmiRow();
     } else {
+      if (selectedSection === 'picture') {
+        group('Прямое управление');
+        row('Параметры изображения', 'Vetro  ›', 'action', 'picture');
+      }
       group('Настройки Samsung');
       catalog.sections[selectedSection].forEach(function (key) {
-        row(catalog.nativeTitle(key), 'В меню Samsung  ›', 'native', key);
+        if (key === 'sleep') row('Таймер сна', 'Vetro  ›', 'action', 'sleep');
+        else row(catalog.nativeTitle(key), 'В меню Samsung  ›', 'native', key);
       });
       if (selectedSection === 'general') row('DNS-фильтр', 'Сведения', 'open', 'privacy');
     }
@@ -158,6 +174,103 @@
   function rerenderAt(attribute, value) {
     renderSettings();
     byId('settings-rows').querySelector('[data-' + attribute + '="' + value + '"]').focus();
+  }
+
+  function showVetroControls(kind) {
+    controlsKind = kind;
+    byId('picture-heading').textContent = kind === 'sleep' ? 'Таймер сна' : 'Изображение';
+    byId('picture-controls').querySelector('[data-native]').dataset.native = kind === 'sleep' ? 'sleep' : 'expertPicture';
+    openSheet('picture-controls');
+  }
+
+  function loadPictureControls(message) {
+    var current = ++pictureRequest;
+    var sheet = byId('picture-controls');
+    var status = byId('picture-status');
+    var rows = byId('picture-rows');
+    rows.textContent = '';
+    pictureItems = [];
+    if (!TV.available) {
+      status.textContent = 'Прямое управление доступно на телевизоре с модулем Vetro.';
+      return;
+    }
+    status.textContent = 'Читаем параметры телевизора…';
+    window.VetroPicture.read().then(function (items) {
+      if (current !== pictureRequest || currentSheet() !== sheet) return;
+      var focusMenu = document.activeElement === sheet.querySelector('[data-native]');
+      pictureItems = items.filter(function (item) { return (controlsKind === 'sleep') === (item.id === 'sleepTimer'); });
+      rows.textContent = '';
+      pictureItems.forEach(function (item) { rows.appendChild(pictureRow(item)); });
+      var timer = controlsKind === 'sleep' && pictureItems[0];
+      var summary = timer && timer.value > 0 && timer.remaining > 0
+        ? 'До выключения примерно ' + timer.remaining + ' мин.'
+        : (timer ? 'Управление системным таймером Samsung.' : 'Параметры текущего источника изображения.');
+      status.textContent = message || (pictureItems.length
+        ? summary
+        : 'Vetro не сообщил параметров, доступных для изменения.');
+      if (focusMenu && pictureItems.length) rows.firstElementChild.focus();
+    }).catch(function () {
+      if (current !== pictureRequest || currentSheet() !== sheet) return;
+      status.textContent = 'Связь с модулем Vetro недоступна. Настройки Samsung можно открыть ниже.';
+    });
+  }
+
+  function pictureRow(item) {
+    var helper = window.VetroPicture;
+    return settingRow(helper.name(item.id), helper.format(item, item.value), 'picture-item', item.id);
+  }
+
+  function adjustPicture(id) {
+    var item = pictureItems.find(function (row) { return row.id === id; });
+    if (!item) return;
+    activePicture = item;
+    draftPicture = item.value;
+    byId('picture-value-title').textContent = window.VetroPicture.name(id);
+    byId('picture-save-status').textContent = '';
+    updateDraft();
+    openSheet('picture-value');
+  }
+
+  function updateDraft(direction) {
+    if (pictureBusy || !activePicture) return;
+    var field = activePicture;
+    if (direction && field.choices) {
+      var index = field.choices.findIndex(function (choice) { return choice.value === draftPicture; });
+      var next = field.choices[index + direction];
+      if (next && !next.currentOnly) draftPicture = next.value;
+    } else if (direction) {
+      draftPicture = Math.max(field.min, Math.min(field.max, draftPicture + direction));
+    }
+    byId('picture-draft').textContent = window.VetroPicture.format(field, draftPicture);
+  }
+
+  function savePicture() {
+    if (pictureBusy || !activePicture) return;
+    var item = activePicture;
+    if (draftPicture === item.value) { closeSheet(); return; }
+    var status = byId('picture-save-status');
+    var button = byId('picture-value').querySelector('[data-action=savePicture]');
+    pictureBusy = true;
+    button.setAttribute('aria-busy', 'true');
+    status.textContent = 'Применяем и проверяем значение…';
+    function done() {
+      pictureBusy = false;
+      button.removeAttribute('aria-busy');
+    }
+    window.VetroPicture.write(item, draftPicture).then(function (value) {
+      done();
+      item.value = value;
+      closeSheet();
+      var row = byId('picture-rows').querySelector('[data-picture-item="' + item.id + '"]');
+      var replacement = pictureRow(item);
+      row.parentNode.replaceChild(replacement, row);
+      replacement.focus();
+      byId('picture-status').textContent = 'Изменение подтверждено телевизором.';
+    }).catch(function () {
+      done();
+      closeSheet();
+      loadPictureControls('Телевизор не подтвердил изменение. Показаны текущие значения.');
+    });
   }
 
   function showNative(key) {
@@ -218,6 +331,7 @@
 
   function refreshPanel() {
     refreshAudio();
+    refreshMemory();
     TV.wifi(function (name) { byId('wifi-summary').textContent = name || 'Подключение'; });
   }
 
@@ -276,30 +390,188 @@
       buttonsWithin(sheet)[0].focus();
     }
     if (id === 'panel') refreshPanel();
-    if (id === 'inputs') refreshInputs(sheet);
+    if (id === 'picture-controls') loadPictureControls();
+    if (id === 'inputs' && !inputBusy) {
+      renderInputs(true);
+      updateInputs();
+    }
+    if (id === 'apps') refreshInstalledApps();
+    if (id === 'memory') refreshMemory();
   }
 
-  function refreshInputs(sheet) {
-    var status = byId('input-status');
-    var list = byId('input-list');
+  function symbol(name) {
+    var icon = document.createElement('i');
+    icon.className = 'symbol';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = name;
+    return icon;
+  }
+
+  function renderConnectionRail() {
+    var entries = connections.dock();
+    var next = entries.slice(0, 3).map(function (item) {
+      return [item.number, item.name, connections.status(item)];
+    });
+    var signature = JSON.stringify(next);
+    var allButton = byId('all-connections');
+    var count = entries.length - next.length;
+    allButton.querySelector('span').textContent = count > 0 ? 'Ещё ' + count : 'Подключения';
+    if (signature === connectionSignature) return;
+    connectionSignature = signature;
+    var list = byId('connection-tiles');
+    var focused = document.activeElement && document.activeElement.dataset.railPort;
     list.textContent = '';
-    status.textContent = 'Поиск подключённых входов…';
-    TV.inputs(function (sources) {
-      if (currentSheet() !== sheet) return;
-      var hint = !TV.available ? 'Входы доступны в приложении на телевизоре.' : 'Подключите устройство или выберите вход через Smart Hub.';
-      status.textContent = sources.length ? 'Выберите вход' : hint;
-      sources.forEach(function (source) {
-        var button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'card';
-        button.textContent = 'HDMI ' + source.number;
-        button.addEventListener('click', function () { showInput(source); });
-        list.appendChild(button);
+    next.forEach(function (item) {
+      var button = document.createElement('button');
+      var info = connections.find(item[0]);
+      var label = document.createElement('span');
+      button.type = 'button';
+      button.className = 'rail-tile';
+      button.dataset.railPort = item[0];
+      button.dataset.state = connections.active(info) ? 'active' : 'inactive';
+      button.setAttribute('aria-label', item[1] + ', ' + item[2]);
+      var isConsole = /playstation|xbox|switch|console|консол|ps[345]/i.test(item[1]);
+      button.appendChild(symbol(isConsole ? 'sports_esports' : 'cable'));
+      label.textContent = item[1];
+      button.appendChild(label);
+      list.appendChild(button);
+    });
+    if (focused && !currentSheet() && !watchingInput) {
+      (list.querySelector('[data-rail-port="' + focused + '"]') || allButton).focus();
+    }
+  }
+
+  function renderInputs(focusFirst) {
+    var list = byId('input-list');
+    var entries = connections.all();
+    var signature = JSON.stringify(entries.map(function (item) {
+      return [item.number, item.name, connections.status(item)];
+    }));
+    var hasChanged = signature !== inputsSignature;
+    if (hasChanged) {
+      inputsSignature = signature;
+      var selected = document.activeElement && document.activeElement.dataset.inputPort;
+      list.textContent = '';
+      entries.forEach(function (item) {
+        var row = settingRow(item.name, 'HDMI ' + item.number + ' · ' + connections.status(item), 'input-port', item.number);
+        list.appendChild(row);
       });
-      if (sources.length) list.firstElementChild.focus();
+      if (selected) {
+        (list.querySelector('[data-input-port="' + selected + '"]') || byId('inputs').querySelector('[data-phone]')).focus();
+      }
+    }
+    byId('input-status').textContent = entries.length ? 'HDMI и трансляция экрана телефона'
+      : (!TV.available ? 'HDMI появится на телевизоре.' : (connections.ready() ? 'Нет доступных HDMI-входов.' : 'Телевизор пока не сообщил список входов.'));
+    if (focusFirst && entries.length) list.firstElementChild.focus();
+  }
+
+  function updateInputs() {
+    connections.refresh(function () {
+      renderConnectionRail();
+      if (currentSheet() === byId('inputs') && !inputBusy && !watchingInput) renderInputs(false);
     });
   }
 
+  function openInputDetail(number, launch) {
+    var entry = connections.find(number);
+    if (!entry) return;
+    if (launch && connections.active(entry) && entry.source) {
+      openSheet('inputs');
+      showInput(entry.source);
+      return;
+    }
+    selectedConnection = number;
+    byId('connection-title').textContent = entry.name;
+    byId('connection-name').value = entry.name;
+    byId('connection-status').textContent = 'HDMI ' + number + ' · ' + connections.status(entry);
+    byId('open-connection').disabled = !entry.connected || !entry.source;
+    byId('connection-note').textContent = '';
+    openSheet('connection-detail');
+  }
+
+  function saveConnection() {
+    var box = byId('connection-name');
+    var name = box.value.trim();
+    if (!name) {
+      byId('connection-note').textContent = 'Введите название подключения.';
+      box.focus();
+      return;
+    }
+    connections.remember(selectedConnection, name);
+    byId('connection-title').textContent = name;
+    byId('connection-note').textContent = 'Название сохранено.';
+    renderConnectionRail();
+  }
+
+  function showPhone(kind) {
+    var galaxy = kind === 'galaxy';
+    byId('phone-title').textContent = galaxy ? 'Samsung Galaxy · Smart View' : 'iPhone · AirPlay 2';
+    byId('phone-instructions').textContent = galaxy
+      ? 'Подключите телефон и телевизор к одной сети. На Galaxy откройте быстрые настройки, выберите Smart View и нажмите на имя телевизора.'
+      : 'Подключите iPhone и телевизор к одной сети. На iPhone откройте Пункт управления → Повтор экрана и выберите телевизор. Если появится код, введите его на iPhone.';
+    byId('phone-path').textContent = galaxy
+      ? 'Подсказки Samsung: Smart Hub › Подключённые устройства › Руководство по подключению › Смартфон.'
+      : 'Чтобы включить AirPlay: Все настройки › Подключения › Настройки Apple AirPlay.';
+    openSheet('phone-help');
+  }
+
+  function refreshMemory() {
+    var state = TV.memory();
+    var meter = byId('memory-meter');
+    var small = byId('ram-bar');
+    meter.hidden = small.hidden = !state;
+    if (!state) {
+      byId('ram-summary').textContent = 'Нет данных';
+      byId('memory-status').textContent = 'Устройство не предоставило данные о системной памяти.';
+      return;
+    }
+    function gib(bytes) { return (bytes / (1024 * 1024 * 1024)).toFixed(2).replace('.', ','); }
+    var percent = Math.round(state.used * 100 / state.total);
+    byId('ram-summary').textContent = percent + '% занято';
+    byId('memory-status').textContent = 'Занято ' + gib(state.used) + ' из ' + gib(state.total)
+      + ' ГиБ. Доступно ' + gib(state.available) + ' ГиБ.';
+    meter.setAttribute('aria-valuenow', String(percent));
+    meter.firstElementChild.style.width = small.firstElementChild.style.width = percent + '%';
+  }
+
+  function appCard(label, icon, data, tile) {
+    var button = document.createElement('button');
+    var text = document.createElement('span');
+    button.type = 'button';
+    button.className = 'app-card' + (tile ? ' ' + tile.classList[1] : '');
+    Object.keys(data).forEach(function (name) { button.dataset[name] = data[name]; });
+    button.appendChild(tile ? tile.querySelector('.tile-art').cloneNode(true) : symbol(icon));
+    text.textContent = label;
+    button.appendChild(text);
+    return button;
+  }
+
+  function buildFeaturedApps() {
+    var grid = byId('featured-apps');
+    ['YouTube + SponsorBlock', 'Lo-Fi радио', 'Horizon', 'Кинопоиск', 'Иви'].forEach(function (label, index) {
+      var tile = home.querySelectorAll('.dock .tile')[index];
+      grid.appendChild(appCard(label, '', Object.assign({}, tile.dataset), tile));
+    });
+    grid.appendChild(appCard('Samsung Apps', 'apps', {app: 'store'}));
+  }
+
+  function refreshInstalledApps() {
+    var current = ++appsRequest;
+    var section = byId('installed-apps-section');
+    var list = byId('installed-apps');
+    section.hidden = true;
+    list.textContent = '';
+    TV.installedApps(function (apps) {
+      if (current !== appsRequest || currentSheet() !== byId('apps')) return;
+      var seen = {};
+      apps.forEach(function (item) {
+        if (Object.prototype.hasOwnProperty.call(seen, item.id)) return;
+        seen[item.id] = true;
+        list.appendChild(appCard(item.name, 'tv', {installedApp: item.id}));
+      });
+      section.hidden = !list.children.length;
+    });
+  }
   function showInput(source) {
     if (inputBusy || watchingInput) return;
     inputBusy = true;
@@ -307,7 +579,9 @@
     TV.showInput(source, function (opened) {
       inputBusy = false;
       if (!opened) {
-        byId('input-status').textContent = 'Выберите HDMI через штатный Smart Hub.';
+        var hint = 'Выберите HDMI через штатный Smart Hub.';
+        if (currentSheet() === byId('connection-detail')) byId('connection-note').textContent = hint;
+        else byId('input-status').textContent = hint;
         return;
       }
       stopRadio();
@@ -324,12 +598,12 @@
     document.body.classList.remove('input-view');
     home.hidden = false;
     overlay.hidden = false;
-    byId('input-status').textContent = 'Выберите вход';
+    if (currentSheet() === byId('inputs')) renderInputs(false);
     buttonsWithin(currentSheet())[0].focus();
   }
 
   function closeSheet() {
-    if (!frames.length || inputBusy) return;
+    if (!frames.length || inputBusy || pictureBusy) return;
     var frame = frames.pop();
     frame.sheet.hidden = true;
     var previous = currentSheet();
@@ -337,13 +611,18 @@
       previous.hidden = false;
       setOverlay(previous.id);
       if (previous.id === 'panel') refreshPanel();
+      if (previous.id === 'inputs') renderInputs(false);
     } else {
       setOverlay(null);
       overlay.hidden = true;
       home.removeAttribute('aria-hidden');
       home.inert = false;
     }
-    if (!frame.focus.disabled) frame.focus.focus();
+    var restore = frame.focus;
+    if (!restore.isConnected && restore.dataset.railPort) {
+      restore = byId('connection-tiles').querySelector('[data-rail-port="' + restore.dataset.railPort + '"]') || byId('all-connections');
+    }
+    if (restore.isConnected && !restore.disabled) restore.focus();
     else buttonsWithin(previous || home)[0].focus();
   }
 
@@ -436,6 +715,14 @@
   var actions = {
     back: closeSheet,
     stop: function () { stopRadio(); },
+    savePicture: savePicture,
+    rememberConnection: saveConnection,
+    openConnection: function () {
+      var entry = connections.find(selectedConnection);
+      if (entry && entry.connected && entry.source) showInput(entry.source);
+    },
+    picture: function () { showVetroControls('picture'); },
+    sleep: function () { showVetroControls('sleep'); },
     blackout: toggleBlackout,
     scene: function () { toggleScene(); rerenderAt('action', 'scene'); },
     toggleHdmi: function () {
@@ -459,10 +746,18 @@
 
   stage.addEventListener('click', function (event) {
     var button = event.target.closest('button');
-    if (!button || inputBusy) return;
+    if (!button || inputBusy || pictureBusy) return;
     var data = button.dataset;
     if (data.open) openSheet(data.open);
     if (data.native) showNative(data.native);
+    if (data.railPort) openInputDetail(Number(data.railPort), true);
+    if (data.inputPort) openInputDetail(Number(data.inputPort), false);
+    if (data.phone) showPhone(data.phone);
+    if (data.installedApp) {
+      requestLaunch(function (done) { TV.launchId(data.installedApp, done); }, button.textContent, 'Откройте приложение из Smart Hub.');
+    }
+    if (data.pictureItem) adjustPicture(data.pictureItem);
+    if (data.pictureStep) updateDraft(Number(data.pictureStep));
     if (data.tab) {
       if (selectedSection !== data.tab) {
         selectedSection = data.tab;
@@ -503,6 +798,18 @@
       return;
     }
     if (inputBusy || watchingInput) return;
+    if (focused === byId('connection-name')) {
+      if (key === 13 || key === 40) {
+        event.preventDefault();
+        byId('connection-detail').querySelector('[data-action=rememberConnection]').focus();
+      }
+      if (key !== 9) return;
+    }
+    if (currentSheet() === byId('connection-detail') && focused.dataset.action === 'rememberConnection' && key === 38) {
+      event.preventDefault();
+      byId('connection-name').focus();
+      return;
+    }
     if (key === 13 && focused.tagName === 'BUTTON') {
       event.preventDefault();
       if (!event.repeat) focused.click();
@@ -519,10 +826,20 @@
     event.preventDefault();
     if (currentSheet() === byId('settings-screen')) { navigateSettings(key, focused); return; }
     if (currentSheet()) { moveOnSheet(key); return; }
+    var rail = buttonsWithin(byId('all-connections').parentNode);
+    var railIndex = rail.indexOf(focused);
+    if (railIndex >= 0) {
+      if (key === 39) lastTile.focus();
+      else if (key === 38 && railIndex === 0) panel.focus();
+      else if (key === 38 && rail[railIndex - 1]) rail[railIndex - 1].focus();
+      else if (key === 40 && rail[railIndex + 1]) rail[railIndex + 1].focus();
+      return;
+    }
     if (key === 38) { panel.focus(); return; }
     if (focused === panel) { if (key === 40) lastTile.focus(); return; }
     var dock = buttonsWithin(home.querySelector('.dock'));
     var index = dock.indexOf(focused);
+    if (key === 37 && index === 0) { rail[0].focus(); return; }
     var next = index + (key === 37 ? -1 : 1);
     if ((key === 37 || key === 39) && dock[next]) dock[next].focus();
   });
@@ -553,11 +870,20 @@
   } catch (error) {}
   byId('hdmi-tile').hidden = !showHdmi;
   setupTabs();
+  buildFeaturedApps();
+  renderConnectionRail();
+  updateInputs();
+  setInterval(function () {
+    if (document.hidden) return;
+    if (currentSheet() === byId('panel') || currentSheet() === byId('memory')) refreshMemory();
+    if (!inputBusy && !watchingInput && TV.available) updateInputs();
+  }, 4000);
   window.addEventListener('resize', resize);
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
     tick();
     if (currentSheet() === byId('panel')) refreshPanel();
+    updateInputs();
     if (currentSheet() === byId('settings-screen') && selectedSection === 'sound') refreshAudio();
   });
   resize();
