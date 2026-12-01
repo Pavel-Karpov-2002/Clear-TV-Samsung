@@ -79,6 +79,31 @@
     try { tizen.tvwindow.hide(function () {}, function () {}, 'MAIN'); } catch (error) {}
   }
 
+  function wifi(done) {
+    if (!tizen || !tizen.systeminfo) { done(null); return; }
+    try {
+      tizen.systeminfo.getPropertyValue('WIFI_NETWORK', function (network) {
+        try {
+          done(network.status === 'ON' ? (network.ssid || 'Wi-Fi включён') : 'Wi-Fi выключен');
+        } catch (error) { done(null); }
+      }, function () { done(null); });
+    } catch (error) { done(null); }
+  }
+
+  function audio(change) {
+    var control = tizen && tizen.tvaudiocontrol;
+    if (!control) return null;
+    try {
+      var volume = control.getVolume();
+      var muted = control.isMute();
+      if (change === 'mute') control.setMute(!muted);
+      if (change === 'up' || change === 'down') {
+        control.setVolume(Math.max(0, Math.min(100, volume + (change === 'up' ? 1 : -1))));
+      }
+      return { volume: control.getVolume(), muted: control.isMute() };
+    } catch (error) { return null; }
+  }
+
   function back() {
     if (!application) return;
     try { application.getCurrentApplication().exit(); } catch (error) {}
@@ -86,6 +111,6 @@
 
   window.TV = {
     available: !!application, open: open, settings: settings, smartHub: smartHub,
-    inputs: inputs, showInput: showInput, hideInput: hideInput, back: back
+    wifi: wifi, audio: audio, inputs: inputs, showInput: showInput, hideInput: hideInput, back: back
   };
 }());

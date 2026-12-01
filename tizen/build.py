@@ -11,7 +11,8 @@ SOURCE = Path(__file__).resolve().parent
 OUT = SOURCE.parent / "out"
 FILES = (
     "config.xml", "icon.png", "index.html", "home.css",
-    "home.js", "tv.js", "night-lake.jpg",
+    "home.js", "tv.js", "settings.js", "night-lake.jpg",
+    "controls-backdrop.jpg", "controls-icons.woff2",
     "blocklists/pihole-blocklist.txt", "blocklists/samsung-ads-telemetry.txt",
 )
 LICENSES = (

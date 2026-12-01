@@ -4,6 +4,10 @@
   function byId(id) { return document.getElementById(id); }
 
   var TV = window.TV;
+  var catalog = window.SettingsCatalog;
+  var assignments = {};
+  var showHdmi = true;
+  var selectedSection = 'control';
   var stage = byId('stage');
   var home = byId('home');
   var overlay = byId('overlay');
@@ -47,13 +51,196 @@
 
   function renderScene() {
     document.body.classList.toggle('warm', warm);
-    byId('scene-value').textContent = warm ? 'Тёплый закат' : 'Синие сумерки';
   }
 
   function toggleScene() {
     warm = !warm;
     renderScene();
     try { localStorage.setItem('cleartv.warm-scene', String(warm)); } catch (error) {}
+  }
+
+
+  function setupTabs() {
+    var tabs = byId('settings-tabs');
+    Object.keys(catalog.groups).forEach(function (key) {
+      var tab = settingRow(catalog.groups[key][0], '', 'tab', key);
+      var icon = document.createElement('i');
+      tab.className = 'settings-tab';
+      icon.className = 'symbol';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = catalog.groups[key][1];
+      tab.insertBefore(icon, tab.firstChild);
+      tabs.appendChild(tab);
+    });
+    tabs.addEventListener('focusin', function (event) {
+      var key = event.target.dataset.tab;
+      if (key && key !== selectedSection) {
+        selectedSection = key;
+        renderSettings();
+      }
+    });
+  }
+
+  function settingRow(label, value, attribute, key) {
+    var row = document.createElement('button');
+    var title = document.createElement('span');
+    row.type = 'button';
+    row.className = 'settings-row';
+    row.setAttribute('data-' + attribute, key);
+    title.textContent = label;
+    row.appendChild(title);
+    if (value) {
+      var detail = document.createElement('span');
+      detail.textContent = value;
+      row.appendChild(detail);
+    }
+    return row;
+  }
+
+  function settingsText(parent, tag, className, value) {
+    var element = document.createElement(tag);
+    element.className = className;
+    element.textContent = value;
+    parent.appendChild(element);
+  }
+
+  function activeTab() {
+    return byId('settings-tabs').querySelector('[data-tab="' + selectedSection + '"]');
+  }
+
+  function applyPreferences() {
+    var hdmi = byId('hdmi-tile');
+    hdmi.hidden = !showHdmi;
+    if (!showHdmi && lastTile === hdmi) lastTile = byId('first-tile');
+    try {
+      localStorage.setItem('cleartv.control-panel', JSON.stringify({ shortcuts: assignments, showHdmi: showHdmi }));
+    } catch (error) {}
+  }
+
+  function renderSettings() {
+    var rows = byId('settings-rows');
+    rows.textContent = '';
+    Array.from(byId('settings-tabs').children).forEach(function (tab) {
+      tab.setAttribute('aria-current', String(tab.dataset.tab === selectedSection));
+    });
+    byId('settings-title').textContent = catalog.groups[selectedSection][0];
+    byId('settings-audio').hidden = selectedSection !== 'sound';
+
+    function group(label) { settingsText(rows, 'h3', 'settings-group', label); }
+    function row(label, value, attribute, key) { rows.appendChild(settingRow(label, value, attribute, key)); }
+    function hdmiRow() { row('Показывать плитку HDMI', showHdmi ? 'Включено' : 'Выключено', 'action', 'toggleHdmi'); }
+
+    if (selectedSection === 'control') {
+      group('Действия быстрых кнопок');
+      Object.keys(catalog.shortcuts).forEach(function (key) {
+        var shortcut = catalog.shortcuts[key];
+        row(shortcut[0], assignments[key] ? shortcut[1][assignments[key]] : 'По умолчанию', 'edit-shortcut', key);
+      });
+      group('Нижняя панель');
+      hdmiRow();
+      group('Сброс');
+      row('Вернуть стандартные действия', '', 'action', 'resetControls');
+      settingsText(rows, 'p', 'settings-tip', 'Выберите, какое действие откроет каждая кнопка панели управления.');
+    } else if (selectedSection === 'appearance') {
+      group('Главный экран');
+      row('Пейзаж', warm ? 'Тёплый закат' : 'Синие сумерки', 'action', 'scene');
+      hdmiRow();
+    } else {
+      group('Настройки Samsung');
+      catalog.sections[selectedSection].forEach(function (key) {
+        row(catalog.nativeTitle(key), 'В меню Samsung  ›', 'native', key);
+      });
+      if (selectedSection === 'general') row('DNS-фильтр', 'Сведения', 'open', 'privacy');
+    }
+    if (selectedSection === 'sound') refreshAudio();
+  }
+
+  function rerenderAt(attribute, value) {
+    renderSettings();
+    byId('settings-rows').querySelector('[data-' + attribute + '="' + value + '"]').focus();
+  }
+
+  function showNative(key) {
+    byId('detail-title').textContent = catalog.nativeTitle(key);
+    byId('detail-path').textContent = catalog.nativePath(key);
+    openSheet('setting-detail');
+  }
+
+  function callShortcut(key) {
+    var target = assignments[key] || Object.keys(catalog.shortcuts[key][1])[0];
+    if (target === 'inputs') {
+      openSheet('inputs');
+    } else if (target === 'audio') {
+      selectedSection = 'sound';
+      openSheet('settings-screen');
+      byId('settings-audio').querySelector('button').focus();
+    } else {
+      showNative(target);
+    }
+  }
+
+  function showShortcutPicker(key) {
+    var shortcut = catalog.shortcuts[key];
+    var options = byId('shortcut-options');
+    options.textContent = '';
+    byId('shortcut-title').textContent = shortcut[0];
+    ['default'].concat(Object.keys(shortcut[1])).forEach(function (value) {
+      var choice = settingRow(value === 'default' ? 'По умолчанию' : shortcut[1][value], '', 'shortcut-value', value);
+      choice.dataset.shortcutKey = key;
+      choice.setAttribute('aria-pressed', String(value === (assignments[key] || 'default')));
+      options.appendChild(choice);
+    });
+    openSheet('shortcut-picker');
+    options.querySelector('[aria-pressed=true]').focus();
+  }
+
+  function selectShortcut(key, value) {
+    if (value === 'default') delete assignments[key];
+    else assignments[key] = value;
+    applyPreferences();
+    closeSheet();
+    rerenderAt('edit-shortcut', key);
+  }
+
+  function refreshAudio(change) {
+    var state = TV.audio(change);
+    var mute = byId('settings-audio').querySelector('[data-audio=mute]');
+    byId('volume-level').textContent = state ? String(state.volume) : '—';
+    mute.setAttribute('aria-pressed', String(!!state && state.muted));
+    mute.textContent = state && state.muted ? 'Включить звук' : 'Без звука';
+    byId('audio-status').textContent = state
+      ? (state.muted ? 'Звук выключен.' : '')
+      : (TV.available ? 'Прошивка не предоставила доступ к громкости. Используйте пульт.' : 'Регулировка громкости доступна на телевизоре.');
+    byId('audio-summary').textContent = state
+      ? (state.muted ? 'Без звука' : 'Громкость ' + state.volume)
+      : 'Громкость и выход';
+  }
+
+  function refreshPanel() {
+    refreshAudio();
+    TV.wifi(function (name) { byId('wifi-summary').textContent = name || 'Подключение'; });
+  }
+
+  function navigateSettings(key, focused) {
+    var tabs = buttonsWithin(byId('settings-tabs'));
+    var entries = buttonsWithin(currentSheet()).filter(function (button) { return !button.dataset.tab; });
+    var group = focused.dataset.tab ? tabs : entries;
+    var audioKeys = buttonsWithin(byId('settings-audio'));
+    var audioIndex = audioKeys.indexOf(focused);
+    if (audioIndex >= 0 && (key === 37 || key === 39)) {
+      var adjacent = audioKeys[audioIndex + (key === 37 ? -1 : 1)];
+      if (adjacent) adjacent.focus();
+      else if (key === 37) activeTab().focus();
+      return;
+    }
+    if (key === 39 && group === tabs) {
+      if (entries.length) entries[0].focus();
+    } else if (key === 37 && group === entries) {
+      activeTab().focus();
+    } else if (key === 38 || key === 40) {
+      var next = group.indexOf(focused) + (key === 38 ? -1 : 1);
+      if (group[next]) group[next].focus();
+    }
   }
 
   function currentSheet() {
@@ -66,6 +253,12 @@
     });
   }
 
+  function setOverlay(id) {
+    if (id) overlay.dataset.sheet = id;
+    else delete overlay.dataset.sheet;
+    home.classList.toggle('panel-background', id === 'panel');
+  }
+
   function openSheet(id) {
     var previous = currentSheet();
     var sheet = byId(id);
@@ -75,7 +268,14 @@
     home.inert = true;
     overlay.hidden = false;
     sheet.hidden = false;
-    buttonsWithin(sheet)[0].focus();
+    setOverlay(id);
+    if (id === 'settings-screen') {
+      renderSettings();
+      activeTab().focus();
+    } else {
+      buttonsWithin(sheet)[0].focus();
+    }
+    if (id === 'panel') refreshPanel();
     if (id === 'inputs') refreshInputs(sheet);
   }
 
@@ -133,8 +333,12 @@
     var frame = frames.pop();
     frame.sheet.hidden = true;
     var previous = currentSheet();
-    if (previous) previous.hidden = false;
-    else {
+    if (previous) {
+      previous.hidden = false;
+      setOverlay(previous.id);
+      if (previous.id === 'panel') refreshPanel();
+    } else {
+      setOverlay(null);
       overlay.hidden = true;
       home.removeAttribute('aria-hidden');
       home.inert = false;
@@ -165,7 +369,6 @@
 
   function renderRadio(status) {
     byId('radio-status').textContent = status;
-    byId('panel-radio').textContent = activeStation ? stations[activeStation].name : 'Музыка и фон';
     byId('radio-stop').disabled = !activeStation;
     stationButtons.forEach(function (button) {
       button.setAttribute('aria-pressed', String(button.dataset.station === activeStation));
@@ -234,7 +437,18 @@
     back: closeSheet,
     stop: function () { stopRadio(); },
     blackout: toggleBlackout,
-    scene: toggleScene,
+    scene: function () { toggleScene(); rerenderAt('action', 'scene'); },
+    toggleHdmi: function () {
+      showHdmi = !showHdmi;
+      applyPreferences();
+      rerenderAt('action', 'toggleHdmi');
+    },
+    resetControls: function () {
+      assignments = {};
+      showHdmi = true;
+      applyPreferences();
+      rerenderAt('action', 'resetControls');
+    },
     settings: function () {
       requestLaunch(TV.settings, 'Настройки ТВ', 'Откройте настройки через меню Samsung.');
     },
@@ -248,6 +462,19 @@
     if (!button || inputBusy) return;
     var data = button.dataset;
     if (data.open) openSheet(data.open);
+    if (data.native) showNative(data.native);
+    if (data.tab) {
+      if (selectedSection !== data.tab) {
+        selectedSection = data.tab;
+        renderSettings();
+      }
+      var firstRow = byId('settings-rows').querySelector('button');
+      if (firstRow) firstRow.focus();
+    }
+    if (data.quick) callShortcut(data.quick);
+    if (data.editShortcut) showShortcutPicker(data.editShortcut);
+    if (data.shortcutValue) selectShortcut(data.shortcutKey, data.shortcutValue);
+    if (data.audio) refreshAudio(data.audio);
     if (data.action) actions[data.action]();
     if (data.station) playRadio(data.station);
     if (data.app) {
@@ -255,10 +482,13 @@
     }
   });
 
-  var dock = Array.from(home.querySelectorAll('.tile'));
+  byId('panel').addEventListener('focusin', function (event) {
+    byId('quick-caption').textContent = event.target.classList.contains('quick-tool')
+      ? event.target.getAttribute('aria-label') : '';
+  });
   var panel = byId('panel-button');
   home.addEventListener('focusin', function (event) {
-    if (dock.indexOf(event.target) !== -1) lastTile = event.target;
+    if (event.target.classList.contains('tile')) lastTile = event.target;
   });
   document.addEventListener('keydown', function (event) {
     var key = event.keyCode;
@@ -287,9 +517,11 @@
     }
     if (key < 37 || key > 40) return;
     event.preventDefault();
+    if (currentSheet() === byId('settings-screen')) { navigateSettings(key, focused); return; }
     if (currentSheet()) { moveOnSheet(key); return; }
     if (key === 38) { panel.focus(); return; }
     if (focused === panel) { if (key === 40) lastTile.focus(); return; }
+    var dock = buttonsWithin(home.querySelector('.dock'));
     var index = dock.indexOf(focused);
     var next = index + (key === 37 ? -1 : 1);
     if ((key === 37 || key === 39) && dock[next]) dock[next].focus();
@@ -309,8 +541,25 @@
   });
 
   try { warm = localStorage.getItem('cleartv.warm-scene') === 'true'; } catch (error) {}
+  try {
+    var prefs = JSON.parse(localStorage.getItem('cleartv.control-panel'));
+    if (prefs) {
+      showHdmi = prefs.showHdmi !== false;
+      Object.keys(catalog.shortcuts).forEach(function (key) {
+        var value = prefs.shortcuts && prefs.shortcuts[key];
+        if (Object.prototype.hasOwnProperty.call(catalog.shortcuts[key][1], value)) assignments[key] = value;
+      });
+    }
+  } catch (error) {}
+  byId('hdmi-tile').hidden = !showHdmi;
+  setupTabs();
   window.addEventListener('resize', resize);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    tick();
+    if (currentSheet() === byId('panel')) refreshPanel();
+    if (currentSheet() === byId('settings-screen') && selectedSection === 'sound') refreshAudio();
+  });
   resize();
   tick();
   setInterval(tick, 1000 * 15);

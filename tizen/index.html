@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; media-src https:; object-src 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; media-src https:; font-src 'self'; object-src 'none'; base-uri 'none'">
   <title>Clear TV</title>
   <link rel="stylesheet" href="home.css">
   <script defer src="tv.js"></script>
+  <script defer src="settings.js"></script>
   <script defer src="home.js"></script>
 </head>
 <body>
@@ -41,28 +42,74 @@
           <button class="tile ivi" data-app="ivi" aria-label="Иви">
             <span class="tile-art"><span>ivi</span></span><span class="tile-label">Иви</span>
           </button>
-          <button class="tile sources" data-open="inputs" aria-label="HDMI">
+          <button id="hdmi-tile" class="tile sources" data-quick="inputs" aria-label="HDMI">
             <span class="tile-art"><i class="port-logo"></i></span><span class="tile-label">HDMI</span>
           </button>
           <button class="tile apps" data-open="apps" aria-label="Приложения">
             <span class="tile-art"><i class="grid-logo"><b></b><b></b><b></b><b></b></i></span><span class="tile-label">Приложения</span>
           </button>
         </nav>
-        <div class="remote-hint"><span>◀ &nbsp; ▶</span> Выбор <span>OK</span> Открыть <span>↑</span> Управление</div>
+
       </div>
     </div>
 
     <div id="overlay" class="overlay" hidden>
-      <section id="panel" class="sheet panel" role="dialog" aria-modal="true" aria-labelledby="panel-title" hidden>
-        <h1 id="panel-title">Управление</h1>
-        <div class="panel-grid">
-          <button class="card accent" data-open="radio"><strong>Lo-Fi радио</strong><small id="panel-radio">Музыка и фон</small></button>
-          <button class="card" data-open="inputs"><strong>Источники</strong><small>Подключённые HDMI</small></button>
-          <button class="card" data-action="home"><strong>Samsung Home</strong><small>Штатный Smart Hub</small></button>
-          <button class="card" data-open="privacy"><strong>DNS-фильтр</strong><small>Реклама и телеметрия</small></button>
-          <button class="card" data-action="scene"><strong>Пейзаж</strong><small id="scene-value">Синие сумерки</small></button>
-          <button class="card" data-action="settings"><strong>Настройки ТВ</strong><small>Системное меню</small></button>
+      <section id="panel" class="control-panel" role="dialog" aria-modal="true" aria-label="Панель управления" hidden>
+        <div class="quick-grid">
+          <button class="quick-pill" data-quick="wifi"><i class="symbol blue" aria-hidden="true">wifi</i><span><strong>Wi-Fi</strong><small id="wifi-summary">Подключение</small></span></button>
+          <button class="quick-pill" data-quick="bluetooth"><i class="symbol blue" aria-hidden="true">bluetooth</i><span><strong>Bluetooth</strong><small>Устройства и звук</small></span></button>
+          <button class="quick-pill" data-native="deviceCare"><i class="symbol" aria-hidden="true">monitor</i><span><strong>Диагностика</strong><small>Обслуживание ТВ</small></span></button>
+          <button class="quick-pill" data-native="pictureMode"><i class="symbol" aria-hidden="true">palette</i><span><strong>Изображение</strong><small>Режим экрана</small></span></button>
+          <button class="quick-pill" data-quick="sound"><i class="symbol" aria-hidden="true">volume_up</i><span><strong>Звук</strong><small id="audio-summary">Громкость и выход</small></span></button>
+          <button class="quick-pill" data-native="sleep"><i class="symbol" aria-hidden="true">sleep</i><span><strong>Таймер сна</strong><small>Автоотключение ТВ</small></span></button>
+          <button class="quick-pill" data-native="accessibility"><i class="symbol gold" aria-hidden="true">help</i><span><strong>Доступность</strong><small>Зрение и слух</small></span></button>
+          <button class="quick-pill" data-native="screenOff"><i class="symbol coral" aria-hidden="true">power_settings_new</i><span><strong>Экран</strong><small>Отключение экрана</small></span></button>
         </div>
+        <div class="quick-tools">
+          <button class="quick-tool" data-quick="inputs" aria-label="Источники"><i class="symbol" aria-hidden="true">devices</i></button>
+          <button class="quick-tool" data-action="home" aria-label="Samsung Home"><i class="symbol" aria-hidden="true">home</i></button>
+          <button class="quick-tool" data-open="settings-screen" aria-label="Настройки"><i class="symbol" aria-hidden="true">settings</i></button>
+          <button class="quick-tool" data-open="radio" aria-label="Lo-Fi радио"><i class="symbol" aria-hidden="true">nights_stay</i></button>
+        </div>
+        <p id="quick-caption" aria-hidden="true"></p>
+      </section>
+
+      <section id="settings-screen" class="settings-screen" role="dialog" aria-modal="true" aria-labelledby="settings-heading" hidden>
+        <div class="settings-nav">
+          <h1 id="settings-heading">Настройки</h1>
+          <nav id="settings-tabs" aria-label="Разделы настроек"></nav>
+        </div>
+        <div class="settings-content" aria-labelledby="settings-title">
+          <h2 id="settings-title"></h2>
+          <div id="settings-rows"></div>
+          <div id="settings-audio" hidden>
+            <div class="audio-live">
+              <strong>Громкость телевизора</strong>
+              <output id="volume-level">—</output>
+            </div>
+            <div class="audio-buttons">
+              <button class="settings-row" data-audio="down" aria-label="Уменьшить громкость">−</button>
+              <button class="settings-row" data-audio="up" aria-label="Увеличить громкость">+</button>
+              <button class="settings-row" data-audio="mute">Без звука</button>
+            </div>
+            <p id="audio-status" role="status"></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="setting-detail" class="sheet settings-dialog" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+        <h1 id="detail-title"></h1>
+        <p class="sheet-subtitle">Путь в меню «Все настройки»</p>
+        <p id="detail-path" class="native-path"></p>
+        <div class="sheet-actions">
+          <button class="close" data-action="settings">Открыть настройки Samsung</button>
+          <button class="close" data-action="back">Назад</button>
+        </div>
+      </section>
+
+      <section id="shortcut-picker" class="sheet settings-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcut-title" hidden>
+        <h1 id="shortcut-title"></h1>
+        <div id="shortcut-options" class="station-list"></div>
         <button class="close" data-action="back">Назад</button>
       </section>
       <section id="radio" class="sheet" role="dialog" aria-modal="true" aria-labelledby="radio-title" hidden>
