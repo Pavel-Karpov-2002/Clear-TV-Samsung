@@ -4,9 +4,29 @@
 
 面向遥控器操作的三星智能电视启动器，提供玻璃质感主屏幕、控制面板、HDMI 侧栏和应用库。目标设备为 2022 年款 **Samsung UE65BU8000UXCE**，系统为 **Tizen 6.5**，固件为 **T-KSU2EBDEUC-1720.7**。界面支持英语、土耳其语、俄语、简体中文和波兰语。
 
-![Clear TV 主屏幕](screenshots/01-home.jpg)
+## 界面截图
 
-[控制面板](screenshots/02-controls.jpg) · [设置](screenshots/04-settings.jpg) · [图像控制](screenshots/05-vetro-picture.jpg) · [连接](screenshots/06-connections.jpg) · [所有应用](screenshots/07-all-apps.jpg) · [搜索](screenshots/08-search.jpg)
+[![主屏幕](screenshots/01-home.jpg)](screenshots/01-home.jpg)
+
+| 控制面板 | Lo-Fi 电台 |
+| :---: | :---: |
+| [![控制面板](screenshots/02-controls.jpg)](screenshots/02-controls.jpg) | [![Lo-Fi 电台](screenshots/03-radio.jpg)](screenshots/03-radio.jpg) |
+
+| 设置 | 图像控制 |
+| :---: | :---: |
+| [![设置](screenshots/04-settings.jpg)](screenshots/04-settings.jpg) | [![图像控制](screenshots/05-vetro-picture.jpg)](screenshots/05-vetro-picture.jpg) |
+
+| 连接 | 所有应用 |
+| :---: | :---: |
+| [![连接](screenshots/06-connections.jpg)](screenshots/06-connections.jpg) | [![所有应用](screenshots/07-all-apps.jpg)](screenshots/07-all-apps.jpg) |
+
+| 搜索 | 系统内存 |
+| :---: | :---: |
+| [![搜索](screenshots/08-search.jpg)](screenshots/08-search.jpg) | [![系统内存](screenshots/09-memory.jpg)](screenshots/09-memory.jpg) |
+
+| Wi-Fi | 蓝牙 |
+| :---: | :---: |
+| [![Wi-Fi](screenshots/10-wifi.jpg)](screenshots/10-wifi.jpg) | [![蓝牙](screenshots/11-bluetooth.jpg)](screenshots/11-bluetooth.jpg) |
 
 ## 使用方法
 

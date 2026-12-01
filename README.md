@@ -4,9 +4,29 @@
 
 A remote-first launcher for Samsung Smart TV with a glass home screen, a control panel, a dock for HDMI devices and an app library. Target hardware is the 2022 **Samsung UE65BU8000UXCE** running **Tizen 6.5**, firmware **T-KSU2EBDEUC-1720.7**. The launcher offers English, Turkish, Russian, Simplified Chinese and Polish.
 
-![Clear TV home screen](docs/screenshots/01-home.jpg)
+## Screenshots
 
-[Control panel](docs/screenshots/02-controls.jpg) · [Settings](docs/screenshots/04-settings.jpg) · [Picture controls](docs/screenshots/05-vetro-picture.jpg) · [Connections](docs/screenshots/06-connections.jpg) · [All Apps](docs/screenshots/07-all-apps.jpg) · [Search](docs/screenshots/08-search.jpg)
+[![Home screen](docs/screenshots/01-home.jpg)](docs/screenshots/01-home.jpg)
+
+| Control panel | Lo-Fi radio |
+| :---: | :---: |
+| [![Control panel](docs/screenshots/02-controls.jpg)](docs/screenshots/02-controls.jpg) | [![Lo-Fi radio](docs/screenshots/03-radio.jpg)](docs/screenshots/03-radio.jpg) |
+
+| Settings | Picture controls |
+| :---: | :---: |
+| [![Settings](docs/screenshots/04-settings.jpg)](docs/screenshots/04-settings.jpg) | [![Picture controls](docs/screenshots/05-vetro-picture.jpg)](docs/screenshots/05-vetro-picture.jpg) |
+
+| Connections | All Apps |
+| :---: | :---: |
+| [![Connections](docs/screenshots/06-connections.jpg)](docs/screenshots/06-connections.jpg) | [![All Apps](docs/screenshots/07-all-apps.jpg)](docs/screenshots/07-all-apps.jpg) |
+
+| Search | System memory |
+| :---: | :---: |
+| [![Search](docs/screenshots/08-search.jpg)](docs/screenshots/08-search.jpg) | [![System memory](docs/screenshots/09-memory.jpg)](docs/screenshots/09-memory.jpg) |
+
+| Wi-Fi | Bluetooth |
+| :---: | :---: |
+| [![Wi-Fi](docs/screenshots/10-wifi.jpg)](docs/screenshots/10-wifi.jpg) | [![Bluetooth](docs/screenshots/11-bluetooth.jpg)](docs/screenshots/11-bluetooth.jpg) |
 
 ## Using the launcher
 

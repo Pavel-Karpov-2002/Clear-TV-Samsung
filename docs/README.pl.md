@@ -4,9 +4,29 @@
 
 Launcher dla telewizorów Samsung Smart TV, obsługiwany pilotem. Zawiera szklany ekran główny, panel sterowania, pasek wejść HDMI i bibliotekę aplikacji. Model docelowy to **Samsung UE65BU8000UXCE** z 2022 roku z systemem **Tizen 6.5** i oprogramowaniem **T-KSU2EBDEUC-1720.7**. Interfejs jest dostępny po angielsku, turecku, rosyjsku, polsku i w uproszczonym chińskim.
 
-![Ekran główny Clear TV](screenshots/01-home.jpg)
+## Zrzuty ekranu
 
-[Panel sterowania](screenshots/02-controls.jpg) · [Ustawienia](screenshots/04-settings.jpg) · [Regulacja obrazu](screenshots/05-vetro-picture.jpg) · [Połączenia](screenshots/06-connections.jpg) · [Wszystkie aplikacje](screenshots/07-all-apps.jpg) · [Wyszukiwanie](screenshots/08-search.jpg)
+[![Ekran główny](screenshots/01-home.jpg)](screenshots/01-home.jpg)
+
+| Panel sterowania | Radio Lo-Fi |
+| :---: | :---: |
+| [![Panel sterowania](screenshots/02-controls.jpg)](screenshots/02-controls.jpg) | [![Radio Lo-Fi](screenshots/03-radio.jpg)](screenshots/03-radio.jpg) |
+
+| Ustawienia | Ustawienia obrazu |
+| :---: | :---: |
+| [![Ustawienia](screenshots/04-settings.jpg)](screenshots/04-settings.jpg) | [![Ustawienia obrazu](screenshots/05-vetro-picture.jpg)](screenshots/05-vetro-picture.jpg) |
+
+| Połączenia | Wszystkie aplikacje |
+| :---: | :---: |
+| [![Połączenia](screenshots/06-connections.jpg)](screenshots/06-connections.jpg) | [![Wszystkie aplikacje](screenshots/07-all-apps.jpg)](screenshots/07-all-apps.jpg) |
+
+| Wyszukiwanie | Pamięć systemowa |
+| :---: | :---: |
+| [![Wyszukiwanie](screenshots/08-search.jpg)](screenshots/08-search.jpg) | [![Pamięć systemowa](screenshots/09-memory.jpg)](screenshots/09-memory.jpg) |
+
+| Wi-Fi | Bluetooth |
+| :---: | :---: |
+| [![Wi-Fi](screenshots/10-wifi.jpg)](screenshots/10-wifi.jpg) | [![Bluetooth](screenshots/11-bluetooth.jpg)](screenshots/11-bluetooth.jpg) |
 
 ## Obsługa launchera
 

@@ -4,9 +4,29 @@
 
 Cam görünümlü ana ekranı, denetim paneli, HDMI yuvası ve uygulama kitaplığı olan, kumandayla kullanılmak üzere tasarlanmış bir Samsung Smart TV başlatıcısı. Hedef cihaz, **Tizen 6.5** ve **T-KSU2EBDEUC-1720.7** yazılımlı 2022 model **Samsung UE65BU8000UXCE**. Arayüz İngilizce, Türkçe, Rusça, Basitleştirilmiş Çince ve Lehçe sunar.
 
-![Clear TV ana ekranı](screenshots/01-home.jpg)
+## Ekran görüntüleri
 
-[Denetim paneli](screenshots/02-controls.jpg) · [Ayarlar](screenshots/04-settings.jpg) · [Görüntü denetimleri](screenshots/05-vetro-picture.jpg) · [Bağlantılar](screenshots/06-connections.jpg) · [Tüm uygulamalar](screenshots/07-all-apps.jpg) · [Arama](screenshots/08-search.jpg)
+[![Ana ekran](screenshots/01-home.jpg)](screenshots/01-home.jpg)
+
+| Denetim paneli | Lo-Fi radyo |
+| :---: | :---: |
+| [![Denetim paneli](screenshots/02-controls.jpg)](screenshots/02-controls.jpg) | [![Lo-Fi radyo](screenshots/03-radio.jpg)](screenshots/03-radio.jpg) |
+
+| Ayarlar | Görüntü ayarları |
+| :---: | :---: |
+| [![Ayarlar](screenshots/04-settings.jpg)](screenshots/04-settings.jpg) | [![Görüntü ayarları](screenshots/05-vetro-picture.jpg)](screenshots/05-vetro-picture.jpg) |
+
+| Bağlantılar | Tüm uygulamalar |
+| :---: | :---: |
+| [![Bağlantılar](screenshots/06-connections.jpg)](screenshots/06-connections.jpg) | [![Tüm uygulamalar](screenshots/07-all-apps.jpg)](screenshots/07-all-apps.jpg) |
+
+| Arama | Sistem belleği |
+| :---: | :---: |
+| [![Arama](screenshots/08-search.jpg)](screenshots/08-search.jpg) | [![Sistem belleği](screenshots/09-memory.jpg)](screenshots/09-memory.jpg) |
+
+| Wi-Fi | Bluetooth |
+| :---: | :---: |
+| [![Wi-Fi](screenshots/10-wifi.jpg)](screenshots/10-wifi.jpg) | [![Bluetooth](screenshots/11-bluetooth.jpg)](screenshots/11-bluetooth.jpg) |
 
 ## Başlatıcıyı kullanma
 

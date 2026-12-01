@@ -4,13 +4,33 @@
 
 Домашний экран для Samsung Smart TV с крупными часами, пейзажем и стеклянной панелью приложений. Интерфейс рассчитан на управление стрелками, OK и «Назад» на пульте. Целевая модель — **UE65BU8000UXCE**, 2022 год, **Tizen 6.5**, прошивка **T-KSU2EBDEUC-1720.7**.
 
-![Главный экран Clear TV](screenshots/01-home.jpg)
+## Скриншоты
 
-[Панель управления](screenshots/02-controls.jpg) · [Настройки](screenshots/04-settings.jpg) · [Прямое управление изображением](screenshots/05-vetro-picture.jpg) · [Подключения](screenshots/06-connections.jpg) · [Все приложения](screenshots/07-all-apps.jpg) · [Lo-Fi радио](screenshots/03-radio.jpg) · [Поиск](screenshots/08-search.jpg)
+[![Главный экран](screenshots/01-home.jpg)](screenshots/01-home.jpg)
+
+| Панель управления | Lo-Fi радио |
+| :---: | :---: |
+| [![Панель управления](screenshots/02-controls.jpg)](screenshots/02-controls.jpg) | [![Lo-Fi радио](screenshots/03-radio.jpg)](screenshots/03-radio.jpg) |
+
+| Настройки | Параметры изображения |
+| :---: | :---: |
+| [![Настройки](screenshots/04-settings.jpg)](screenshots/04-settings.jpg) | [![Параметры изображения](screenshots/05-vetro-picture.jpg)](screenshots/05-vetro-picture.jpg) |
+
+| Подключения | Все приложения |
+| :---: | :---: |
+| [![Подключения](screenshots/06-connections.jpg)](screenshots/06-connections.jpg) | [![Все приложения](screenshots/07-all-apps.jpg)](screenshots/07-all-apps.jpg) |
+
+| Поиск | Оперативная память |
+| :---: | :---: |
+| [![Поиск](screenshots/08-search.jpg)](screenshots/08-search.jpg) | [![Оперативная память](screenshots/09-memory.jpg)](screenshots/09-memory.jpg) |
+
+| Wi-Fi | Bluetooth |
+| :---: | :---: |
+| [![Wi-Fi](screenshots/10-wifi.jpg)](screenshots/10-wifi.jpg) | [![Bluetooth](screenshots/11-bluetooth.jpg)](screenshots/11-bluetooth.jpg) |
 
 Скриншоты сделаны в Edge с демонстрационными данными Tizen. В браузере проверены навигация, фокус, панели, Wi-Fi и сопряжение Bluetooth с имитацией API. Для версии 0.5.1 установка и подключение устройств на телевизоре ещё не проверены.
 
-Плитка **Wi-Fi** показывает текущую сеть и открывает системный список для смены сети и ввода пароля. **Bluetooth** показывает обнаруженные устройства и запускает сопряжение, если прошивка предоставляет API. Выход звука выбирается в настройках Samsung. [Wi-Fi](screenshots/10-wifi.jpg) · [Bluetooth](screenshots/11-bluetooth.jpg)
+Плитка **Wi-Fi** показывает текущую сеть и открывает системный список для смены сети и ввода пароля. **Bluetooth** показывает обнаруженные устройства и запускает сопряжение, если прошивка предоставляет API. Выход звука выбирается в настройках Samsung.
 
 ## Настройки и панель управления
 
