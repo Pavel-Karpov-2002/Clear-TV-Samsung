@@ -3,6 +3,8 @@
 
   function byId(id) { return document.getElementById(id); }
 
+  var language = window.ClearLanguage;
+  var tr = language.translate;
   var TV = window.TV;
   var connections = window.HdmiConnections.create(TV);
   var connectionSignature = '';
@@ -33,8 +35,16 @@
   var watchingInput = false;
   var launchPending = false;
   var warm = false;
-  var dateFormatter = new Intl.DateTimeFormat('ru-RU', { weekday: 'long', month: 'long', day: 'numeric' });
-  var clockFormatter = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  var dateFormatter, clockFormatter, memoryFormatter;
+  var radioStatus = 'Выберите станцию';
+  var radioValues = null;
+
+  function setFormatters() {
+    var locale = language.locale();
+    dateFormatter = new Intl.DateTimeFormat(locale, {weekday: 'long', month: 'long', day: 'numeric'});
+    clockFormatter = new Intl.DateTimeFormat(locale, {hour: '2-digit', minute: '2-digit', hour12: false});
+    memoryFormatter = new Intl.NumberFormat(locale, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  }
   var stations = {
     lofi: { name: 'Lofi Chillhop Beats', url: 'https://play.streamafrica.net/lofiradio' },
     piano: { name: 'Peaceful Piano', url: 'https://stream.zeno.fm/0r0xa792kwzuv' }
@@ -71,10 +81,11 @@
   }
 
 
-  function setupTabs() {
+  function renderTabs() {
     var tabs = byId('settings-tabs');
+    tabs.textContent = '';
     Object.keys(catalog.groups).forEach(function (key) {
-      var tab = settingRow(catalog.groups[key][0], '', 'tab', key);
+      var tab = settingRow(tr(catalog.groups[key][0]), '', 'tab', key);
       var icon = document.createElement('i');
       tab.className = 'settings-tab';
       icon.className = 'symbol';
@@ -83,7 +94,11 @@
       tab.insertBefore(icon, tab.firstChild);
       tabs.appendChild(tab);
     });
-    tabs.addEventListener('focusin', function (event) {
+  }
+
+  function setupTabs() {
+    renderTabs();
+    byId('settings-tabs').addEventListener('focusin', function (event) {
       var key = event.target.dataset.tab;
       if (key && key !== selectedSection) {
         selectedSection = key;
@@ -134,41 +149,61 @@
     Array.from(byId('settings-tabs').children).forEach(function (tab) {
       tab.setAttribute('aria-current', String(tab.dataset.tab === selectedSection));
     });
-    byId('settings-title').textContent = catalog.groups[selectedSection][0];
+    byId('settings-title').textContent = tr(catalog.groups[selectedSection][0]);
     byId('settings-audio').hidden = selectedSection !== 'sound';
 
     function group(label) { settingsText(rows, 'h3', 'settings-group', label); }
     function row(label, value, attribute, key) { rows.appendChild(settingRow(label, value, attribute, key)); }
-    function hdmiRow() { row('Показывать плитку HDMI', showHdmi ? 'Включено' : 'Выключено', 'action', 'toggleHdmi'); }
+    function hdmiRow() { row(tr('Показывать плитку HDMI'), showHdmi ? tr('Включено') : tr('Выключено'), 'action', 'toggleHdmi'); }
 
     if (selectedSection === 'control') {
-      group('Действия быстрых кнопок');
+      group(tr('Действия быстрых кнопок'));
       Object.keys(catalog.shortcuts).forEach(function (key) {
         var shortcut = catalog.shortcuts[key];
-        row(shortcut[0], assignments[key] ? shortcut[1][assignments[key]] : 'По умолчанию', 'edit-shortcut', key);
+        row(tr(shortcut[0]), assignments[key] ? tr(shortcut[1][assignments[key]]) : tr('По умолчанию'), 'edit-shortcut', key);
       });
-      group('Нижняя панель');
+      group(tr('Нижняя панель'));
       hdmiRow();
-      group('Сброс');
-      row('Вернуть стандартные действия', '', 'action', 'resetControls');
-      settingsText(rows, 'p', 'settings-tip', 'Выберите, какое действие откроет каждая кнопка панели управления.');
+      group(tr('Сброс'));
+      row(tr('Вернуть стандартные действия'), '', 'action', 'resetControls');
+      settingsText(rows, 'p', 'settings-tip', tr('Выберите, какое действие откроет каждая кнопка панели управления.'));
+    } else if (selectedSection === 'language') {
+      group(tr('Язык интерфейса'));
+      Object.keys(language.languages).forEach(function (code) {
+        var option = settingRow(language.languages[code], '', 'language', code);
+        option.setAttribute('aria-pressed', String(code === language.current()));
+        rows.appendChild(option);
+      });
     } else if (selectedSection === 'appearance') {
-      group('Главный экран');
-      row('Пейзаж', warm ? 'Тёплый закат' : 'Синие сумерки', 'action', 'scene');
+      group(tr('Главный экран'));
+      row(tr('Пейзаж'), warm ? tr('Тёплый закат') : tr('Синие сумерки'), 'action', 'scene');
       hdmiRow();
     } else {
       if (selectedSection === 'picture') {
-        group('Прямое управление');
-        row('Параметры изображения', 'Vetro  ›', 'action', 'picture');
+        group(tr('Прямое управление'));
+        row(tr('Параметры изображения'), 'Vetro  ›', 'action', 'picture');
       }
-      group('Настройки Samsung');
+      group(tr('Настройки Samsung'));
       catalog.sections[selectedSection].forEach(function (key) {
-        if (key === 'sleep') row('Таймер сна', 'Vetro  ›', 'action', 'sleep');
-        else row(catalog.nativeTitle(key), 'В меню Samsung  ›', 'native', key);
+        if (key === 'sleep') row(tr('Таймер сна'), 'Vetro  ›', 'action', 'sleep');
+        else row(catalog.nativeTitle(key), tr('В меню Samsung  ›'), 'native', key);
       });
-      if (selectedSection === 'general') row('DNS-фильтр', 'Сведения', 'open', 'privacy');
+      if (selectedSection === 'general') row(tr('DNS-фильтр'), tr('Сведения'), 'open', 'privacy');
     }
     if (selectedSection === 'sound') refreshAudio();
+  }
+
+  function changeLanguage(code) {
+    language.set(code);
+    setFormatters();
+    tick();
+    renderTabs();
+    buildFeaturedApps();
+    connectionSignature = '';
+    inputsSignature = '';
+    renderConnectionRail();
+    renderRadio(radioStatus, radioValues);
+    rerenderAt('language', code);
   }
 
   function rerenderAt(attribute, value) {
@@ -178,7 +213,7 @@
 
   function showVetroControls(kind) {
     controlsKind = kind;
-    byId('picture-heading').textContent = kind === 'sleep' ? 'Таймер сна' : 'Изображение';
+    byId('picture-heading').textContent = kind === 'sleep' ? tr('Таймер сна') : tr('Изображение');
     byId('picture-controls').querySelector('[data-native]').dataset.native = kind === 'sleep' ? 'sleep' : 'expertPicture';
     openSheet('picture-controls');
   }
@@ -191,10 +226,10 @@
     rows.textContent = '';
     pictureItems = [];
     if (!TV.available) {
-      status.textContent = 'Прямое управление доступно на телевизоре с модулем Vetro.';
+      status.textContent = tr('Прямое управление доступно на телевизоре с модулем Vetro.');
       return;
     }
-    status.textContent = 'Читаем параметры телевизора…';
+    status.textContent = tr('Читаем параметры телевизора…');
     window.VetroPicture.read().then(function (items) {
       if (current !== pictureRequest || currentSheet() !== sheet) return;
       var focusMenu = document.activeElement === sheet.querySelector('[data-native]');
@@ -203,15 +238,15 @@
       pictureItems.forEach(function (item) { rows.appendChild(pictureRow(item)); });
       var timer = controlsKind === 'sleep' && pictureItems[0];
       var summary = timer && timer.value > 0 && timer.remaining > 0
-        ? 'До выключения примерно ' + timer.remaining + ' мин.'
-        : (timer ? 'Управление системным таймером Samsung.' : 'Параметры текущего источника изображения.');
+        ? tr('До выключения примерно {minutes} мин.', {minutes: timer.remaining})
+        : (timer ? tr('Управление системным таймером Samsung.') : tr('Параметры текущего источника изображения.'));
       status.textContent = message || (pictureItems.length
         ? summary
-        : 'Vetro не сообщил параметров, доступных для изменения.');
+        : tr('Vetro не сообщил параметров, доступных для изменения.'));
       if (focusMenu && pictureItems.length) rows.firstElementChild.focus();
     }).catch(function () {
       if (current !== pictureRequest || currentSheet() !== sheet) return;
-      status.textContent = 'Связь с модулем Vetro недоступна. Настройки Samsung можно открыть ниже.';
+      status.textContent = tr('Связь с модулем Vetro недоступна. Настройки Samsung можно открыть ниже.');
     });
   }
 
@@ -252,7 +287,7 @@
     var button = byId('picture-value').querySelector('[data-action=savePicture]');
     pictureBusy = true;
     button.setAttribute('aria-busy', 'true');
-    status.textContent = 'Применяем и проверяем значение…';
+    status.textContent = tr('Применяем и проверяем значение…');
     function done() {
       pictureBusy = false;
       button.removeAttribute('aria-busy');
@@ -265,11 +300,11 @@
       var replacement = pictureRow(item);
       row.parentNode.replaceChild(replacement, row);
       replacement.focus();
-      byId('picture-status').textContent = 'Изменение подтверждено телевизором.';
+      byId('picture-status').textContent = tr('Изменение подтверждено телевизором.');
     }).catch(function () {
       done();
       closeSheet();
-      loadPictureControls('Телевизор не подтвердил изменение. Показаны текущие значения.');
+      loadPictureControls(tr('Телевизор не подтвердил изменение. Показаны текущие значения.'));
     });
   }
 
@@ -296,9 +331,9 @@
     var shortcut = catalog.shortcuts[key];
     var options = byId('shortcut-options');
     options.textContent = '';
-    byId('shortcut-title').textContent = shortcut[0];
+    byId('shortcut-title').textContent = tr(shortcut[0]);
     ['default'].concat(Object.keys(shortcut[1])).forEach(function (value) {
-      var choice = settingRow(value === 'default' ? 'По умолчанию' : shortcut[1][value], '', 'shortcut-value', value);
+      var choice = settingRow(value === 'default' ? tr('По умолчанию') : tr(shortcut[1][value]), '', 'shortcut-value', value);
       choice.dataset.shortcutKey = key;
       choice.setAttribute('aria-pressed', String(value === (assignments[key] || 'default')));
       options.appendChild(choice);
@@ -320,19 +355,19 @@
     var mute = byId('settings-audio').querySelector('[data-audio=mute]');
     byId('volume-level').textContent = state ? String(state.volume) : '—';
     mute.setAttribute('aria-pressed', String(!!state && state.muted));
-    mute.textContent = state && state.muted ? 'Включить звук' : 'Без звука';
+    mute.textContent = state && state.muted ? tr('Включить звук') : tr('Без звука');
     byId('audio-status').textContent = state
-      ? (state.muted ? 'Звук выключен.' : '')
-      : (TV.available ? 'Прошивка не предоставила доступ к громкости. Используйте пульт.' : 'Регулировка громкости доступна на телевизоре.');
+      ? (state.muted ? tr('Звук выключен.') : '')
+      : (TV.available ? tr('Прошивка не предоставила доступ к громкости. Используйте пульт.') : tr('Регулировка громкости доступна на телевизоре.'));
     byId('audio-summary').textContent = state
-      ? (state.muted ? 'Без звука' : 'Громкость ' + state.volume)
-      : 'Громкость и выход';
+      ? (state.muted ? tr('Без звука') : tr('Громкость {volume}', {volume: state.volume}))
+      : tr('Громкость и выход');
   }
 
   function refreshPanel() {
     refreshAudio();
     refreshMemory();
-    TV.wifi(function (name) { byId('wifi-summary').textContent = name || 'Подключение'; });
+    TV.wifi(function (name) { byId('wifi-summary').textContent = name || tr('Подключение'); });
   }
 
   function navigateSettings(key, focused) {
@@ -415,7 +450,7 @@
     var signature = JSON.stringify(next);
     var allButton = byId('all-connections');
     var count = entries.length - next.length;
-    allButton.querySelector('span').textContent = count > 0 ? 'Ещё ' + count : 'Подключения';
+    allButton.querySelector('span').textContent = count > 0 ? tr('Ещё {count}', {count: count}) : tr('Подключения');
     if (signature === connectionSignature) return;
     connectionSignature = signature;
     var list = byId('connection-tiles');
@@ -460,8 +495,8 @@
         (list.querySelector('[data-input-port="' + selected + '"]') || byId('inputs').querySelector('[data-phone]')).focus();
       }
     }
-    byId('input-status').textContent = entries.length ? 'HDMI и трансляция экрана телефона'
-      : (!TV.available ? 'HDMI появится на телевизоре.' : (connections.ready() ? 'Нет доступных HDMI-входов.' : 'Телевизор пока не сообщил список входов.'));
+    byId('input-status').textContent = entries.length ? tr('HDMI и трансляция экрана телефона')
+      : (!TV.available ? tr('HDMI появится на телевизоре.') : (connections.ready() ? tr('Нет доступных HDMI-входов.') : tr('Телевизор пока не сообщил список входов.')));
     if (focusFirst && entries.length) list.firstElementChild.focus();
   }
 
@@ -493,13 +528,13 @@
     var box = byId('connection-name');
     var name = box.value.trim();
     if (!name) {
-      byId('connection-note').textContent = 'Введите название подключения.';
+      byId('connection-note').textContent = tr('Введите название подключения.');
       box.focus();
       return;
     }
     connections.remember(selectedConnection, name);
     byId('connection-title').textContent = name;
-    byId('connection-note').textContent = 'Название сохранено.';
+    byId('connection-note').textContent = tr('Название сохранено.');
     renderConnectionRail();
   }
 
@@ -507,11 +542,11 @@
     var galaxy = kind === 'galaxy';
     byId('phone-title').textContent = galaxy ? 'Samsung Galaxy · Smart View' : 'iPhone · AirPlay 2';
     byId('phone-instructions').textContent = galaxy
-      ? 'Подключите телефон и телевизор к одной сети. На Galaxy откройте быстрые настройки, выберите Smart View и нажмите на имя телевизора.'
-      : 'Подключите iPhone и телевизор к одной сети. На iPhone откройте Пункт управления → Повтор экрана и выберите телевизор. Если появится код, введите его на iPhone.';
+      ? tr('Подключите телефон и телевизор к одной сети. На Galaxy откройте быстрые настройки, выберите Smart View и нажмите на имя телевизора.')
+      : tr('Подключите iPhone и телевизор к одной сети. На iPhone откройте Пункт управления → Повтор экрана и выберите телевизор. Если появится код, введите его на iPhone.');
     byId('phone-path').textContent = galaxy
-      ? 'Подсказки Samsung: Smart Hub › Подключённые устройства › Руководство по подключению › Смартфон.'
-      : 'Чтобы включить AirPlay: Все настройки › Подключения › Настройки Apple AirPlay.';
+      ? tr('Подсказки Samsung: Smart Hub › Подключённые устройства › Руководство по подключению › Смартфон.')
+      : tr('Чтобы включить AirPlay: Все настройки › Подключения › Настройки Apple AirPlay.');
     openSheet('phone-help');
   }
 
@@ -521,15 +556,16 @@
     var small = byId('ram-bar');
     meter.hidden = small.hidden = !state;
     if (!state) {
-      byId('ram-summary').textContent = 'Нет данных';
-      byId('memory-status').textContent = 'Устройство не предоставило данные о системной памяти.';
+      byId('ram-summary').textContent = tr('Нет данных');
+      byId('memory-status').textContent = tr('Устройство не предоставило данные о системной памяти.');
       return;
     }
-    function gib(bytes) { return (bytes / (1024 * 1024 * 1024)).toFixed(2).replace('.', ','); }
+    function gib(bytes) { return memoryFormatter.format(bytes / (1024 * 1024 * 1024)); }
     var percent = Math.round(state.used * 100 / state.total);
-    byId('ram-summary').textContent = percent + '% занято';
-    byId('memory-status').textContent = 'Занято ' + gib(state.used) + ' из ' + gib(state.total)
-      + ' ГиБ. Доступно ' + gib(state.available) + ' ГиБ.';
+    byId('ram-summary').textContent = tr('{percent}% занято', {percent: percent});
+    byId('memory-status').textContent = tr('Занято {used} из {total} ГиБ. Доступно {available} ГиБ.', {
+      used: gib(state.used), total: gib(state.total), available: gib(state.available)
+    });
     meter.setAttribute('aria-valuenow', String(percent));
     meter.firstElementChild.style.width = small.firstElementChild.style.width = percent + '%';
   }
@@ -548,7 +584,8 @@
 
   function buildFeaturedApps() {
     var grid = byId('featured-apps');
-    ['YouTube + SponsorBlock', 'Lo-Fi радио', 'Horizon', 'Кинопоиск', 'Иви'].forEach(function (label, index) {
+    grid.textContent = '';
+    ['YouTube + SponsorBlock', tr('Lo-Fi радио'), 'Horizon', tr('Кинопоиск'), tr('Иви')].forEach(function (label, index) {
       var tile = home.querySelectorAll('.dock .tile')[index];
       grid.appendChild(appCard(label, '', Object.assign({}, tile.dataset), tile));
     });
@@ -575,11 +612,11 @@
   function showInput(source) {
     if (inputBusy || watchingInput) return;
     inputBusy = true;
-    byId('input-status').textContent = 'Открываем HDMI ' + source.number + '…';
+    byId('input-status').textContent = tr('Открываем HDMI {number}…', {number: source.number});
     TV.showInput(source, function (opened) {
       inputBusy = false;
       if (!opened) {
-        var hint = 'Выберите HDMI через штатный Smart Hub.';
+        var hint = tr('Выберите HDMI через штатный Smart Hub.');
         if (currentSheet() === byId('connection-detail')) byId('connection-note').textContent = hint;
         else byId('input-status').textContent = hint;
         return;
@@ -635,7 +672,7 @@
   function requestLaunch(start, label, details) {
     if (launchPending) return;
     if (!TV.available) {
-      message(label, 'В браузере показан интерфейс. Это действие доступно на телевизоре.');
+      message(label, tr('В браузере показан интерфейс. Это действие доступно на телевизоре.'));
       return;
     }
     launchPending = true;
@@ -646,8 +683,10 @@
     });
   }
 
-  function renderRadio(status) {
-    byId('radio-status').textContent = status;
+  function renderRadio(status, values) {
+    radioStatus = status;
+    radioValues = values;
+    byId('radio-status').textContent = tr(status, values);
     byId('radio-stop').disabled = !activeStation;
     stationButtons.forEach(function (button) {
       button.setAttribute('aria-pressed', String(button.dataset.station === activeStation));
@@ -737,10 +776,10 @@
       rerenderAt('action', 'resetControls');
     },
     settings: function () {
-      requestLaunch(TV.settings, 'Настройки ТВ', 'Откройте настройки через меню Samsung.');
+      requestLaunch(TV.settings, tr('Настройки ТВ'), tr('Откройте настройки через меню Samsung.'));
     },
     home: function () {
-      requestLaunch(TV.smartHub, 'Samsung Home', 'Используйте кнопку Home. Если она переназначена, штатный экран можно открыть из меню Vetro.');
+      requestLaunch(TV.smartHub, 'Samsung Home', tr('Используйте кнопку Home. Если она переназначена, штатный экран можно открыть из меню Vetro.'));
     }
   };
 
@@ -754,7 +793,7 @@
     if (data.inputPort) openInputDetail(Number(data.inputPort), false);
     if (data.phone) showPhone(data.phone);
     if (data.installedApp) {
-      requestLaunch(function (done) { TV.launchId(data.installedApp, done); }, button.textContent, 'Откройте приложение из Smart Hub.');
+      requestLaunch(function (done) { TV.launchId(data.installedApp, done); }, button.textContent, tr('Откройте приложение из Smart Hub.'));
     }
     if (data.pictureItem) adjustPicture(data.pictureItem);
     if (data.pictureStep) updateDraft(Number(data.pictureStep));
@@ -768,12 +807,13 @@
     }
     if (data.quick) callShortcut(data.quick);
     if (data.editShortcut) showShortcutPicker(data.editShortcut);
+    if (data.language) changeLanguage(data.language);
     if (data.shortcutValue) selectShortcut(data.shortcutKey, data.shortcutValue);
     if (data.audio) refreshAudio(data.audio);
     if (data.action) actions[data.action]();
     if (data.station) playRadio(data.station);
     if (data.app) {
-      requestLaunch(function (done) { TV.open(data.app, done); }, button.getAttribute('aria-label') || button.textContent.trim(), appErrors[data.app]);
+      requestLaunch(function (done) { TV.open(data.app, done); }, button.getAttribute('aria-label') || button.textContent.trim(), tr(appErrors[data.app]));
     }
   });
 
@@ -845,7 +885,7 @@
   });
 
   audio.addEventListener('playing', function () {
-    if (activeStation && !audio.paused) renderRadio('В эфире · ' + stations[activeStation].name);
+    if (activeStation && !audio.paused) renderRadio('В эфире · {station}', {station: stations[activeStation].name});
   });
   audio.addEventListener('waiting', function () {
     if (activeStation && !audio.paused) renderRadio('Буферизация…');
@@ -869,6 +909,7 @@
     }
   } catch (error) {}
   byId('hdmi-tile').hidden = !showHdmi;
+  setFormatters();
   setupTabs();
   buildFeaturedApps();
   renderConnectionRail();

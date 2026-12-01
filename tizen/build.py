@@ -10,13 +10,13 @@ from zipfile import ZIP_DEFLATED, ZipFile
 SOURCE = Path(__file__).resolve().parent
 OUT = SOURCE.parent / "out"
 FILES = (
-    "config.xml", "icon.png", "index.html", "home.css",
+    "config.xml", "icon.png", "index.html", "home.css", "i18n.js",
     "home.js", "tv.js", "settings.js", "vetro-picture.js", "connections.js", "night-lake.jpg",
-    "controls-backdrop.jpg", "controls-icons.woff2",
+    "controls-backdrop.jpg", "controls-icons.woff2", "noto-sans-sc.woff2",
     "blocklists/pihole-blocklist.txt", "blocklists/samsung-ads-telemetry.txt",
 )
 LICENSES = (
-    "licenses/CleanYourTV-MIT.txt",
+    "licenses/CleanYourTV-MIT.txt", "licenses/OFL-Noto-Sans-SC.txt",
     "LICENSE", "licenses/Free-My-TV-MIT.txt", "licenses/LICENSE-material-symbols.txt",
 )
 

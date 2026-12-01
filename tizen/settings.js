@@ -11,7 +11,8 @@
     access: ['Спец. возможности', 'help'],
     support: ['Поддержка', 'info'],
     control: ['Панель управления', 'tune'],
-    appearance: ['Оформление Clear TV', 'slideshow']
+    appearance: ['Оформление Clear TV', 'slideshow'],
+    language: ['Язык оболочки', 'language']
   };
   var native = {
     pictureMode: ['picture', 'Режим изображения'],
@@ -58,10 +59,10 @@
     inputs: ['Источники', {inputs: 'Подключённые HDMI', deviceManager: 'Диспетчер устройств'}]
   };
 
-  function nativeTitle(key) { return native[key][native[key].length - 1]; }
+  function nativeTitle(key) { return window.ClearLanguage.translate(native[key][native[key].length - 1]); }
   function nativePath(key) {
     var parts = native[key];
-    return [groups[parts[0]][0]].concat(parts.slice(1)).join('  ›  ');
+    return [groups[parts[0]][0]].concat(parts.slice(1)).map(function (part) { return window.ClearLanguage.translate(part); }).join('  ›  ');
   }
 
   window.SettingsCatalog = {

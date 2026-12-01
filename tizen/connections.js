@@ -1,5 +1,6 @@
 (function () {
   'use strict';
+  var tr = window.ClearLanguage.translate;
 
   var storageKey = 'cleartv.hdmi-connections';
 
@@ -71,9 +72,9 @@
     function active(item) { return item.connected === true && item.signal !== false; }
 
     function status(item) {
-      if (active(item)) return item.signal ? 'Есть сигнал' : 'Подключено';
-      if (item.connected || item.connected === false) return item.connected ? 'Нет сигнала' : 'Не подключено';
-      return 'Сохранено';
+      if (active(item)) return item.signal ? tr('Есть сигнал') : tr('Подключено');
+      if (item.connected || item.connected === false) return item.connected ? tr('Нет сигнала') : tr('Не подключено');
+      return tr('Сохранено');
     }
 
     function dock() {

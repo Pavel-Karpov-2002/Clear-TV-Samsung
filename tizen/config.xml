@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
-        id="https://github.com/Pavel-Karpov-2002/Clear-TV-Samsung" version="0.3.2"
+        id="https://github.com/Pavel-Karpov-2002/Clear-TV-Samsung" version="0.4.0"
         viewmodes="maximized">
     <tizen:application id="ClearTVSam.ClearTV" package="ClearTVSam" required_version="6.5"/>
     <name>Clear TV</name>
-    <description>Домашний экран Samsung Smart TV</description>
+    <description>Home screen for Samsung Smart TV</description>
     <content src="index.html"/>
     <icon src="icon.png"/>
     <feature name="http://tizen.org/feature/screen.size.all"/>

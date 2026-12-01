@@ -1,0 +1,37 @@
+# Clear TV Samsung
+
+[English](../README.md) · **Türkçe** · [Русский](README.ru.md) · [简体中文](README.zh-CN.md) · [Polski](README.pl.md)
+
+Cam görünümlü ana ekranı, denetim paneli, HDMI yuvası ve uygulama kitaplığı olan, kumandayla kullanılmak üzere tasarlanmış bir Samsung Smart TV başlatıcısı. Hedef cihaz, **Tizen 6.5** ve **T-KSU2EBDEUC-1720.7** yazılımlı 2022 model **Samsung UE65BU8000UXCE**. Arayüz İngilizce, Türkçe, Rusça, Basitleştirilmiş Çince ve Lehçe sunar.
+
+![Clear TV ana ekranı](screenshots/01-home.jpg)
+
+[Denetim paneli](screenshots/02-controls.jpg) · [Ayarlar](screenshots/04-settings.jpg) · [Görüntü denetimleri](screenshots/05-vetro-picture.jpg) · [Bağlantılar](screenshots/06-connections.jpg) · [Tüm uygulamalar](screenshots/07-all-apps.jpg)
+
+## Başlatıcıyı kullanma
+
+- Kumandanın ok tuşlarıyla ilerleyin, **OK** ile açın ve **Geri** ile dönün. Dil seçimi **Kontroller → Ayarlar → Başlatıcı Dili** bölümündedir. Seçim kaydedilir.
+- Sol yuvada en fazla üç bağlı veya kayıtlı HDMI girişi görünür. TV sinyal olmadığını bildirirse simge soluk ve bulanık görünür. **Bağlantılar** tüm girişleri listeler ve özel ad kaydetmenizi sağlar. TV yalnızca kablonun bağlı olduğunu bildiriyorsa kutucuk net kalır.
+- Denetim paneli RAM kullanımını gösterir. Ses seviyesi, sesi kapatma ve HDMI seçimi Tizen üzerinden çalışır. Samsung'a özgü ayarların **Tüm Ayarlar** menüsündeki yolu gösterilir.
+- **Tüm Uygulamalar**, Clear TV kısayollarını ve Tizen'in bildirdiği görünür uygulamaları gösterir. **YouTube + SponsorBlock**, ayrıca yüklenen [TizenTube Cobalt](https://github.com/reisxd/TizenTube/blob/main/docs/README.md) uygulamasını açar. Lo-Fi radyo Clear TV içinde çalışır. [Horizon](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser), Kinopoisk, Ivi ve Samsung Apps, mevcutsa ayrı uygulama olarak açılır.
+- Galaxy telefonlar **Smart View**, iPhone'lar **AirPlay 2** kullanır. Telefon ile TV aynı ağdayken yansıtmayı telefondan başlatın. [Samsung kılavuzu](https://www.samsung.com/kz_ru/tvs/smart-tv/connect-your-phone/)
+- Samsung alan adlarını filtrelemek için [Pi-hole listesini](../tizen/blocklists/pihole-blocklist.txt) DNS sunucunuza aktarın. Yazılım güncellemelerine erişmek istiyorsanız Samsung OTN girdilerini gözden geçirin.
+
+## İndirme ve kurulum
+
+[Releases](https://github.com/Pavel-Karpov-2002/Clear-TV-Samsung/releases) sayfasından `.wgt` paketini indirin. Genel paketler imzasızdır. TV'nizin DUID'sini içeren bir Samsung TV sertifika profiliyle imzalayın, Geliştirici Modu'nu açın ve Tizen Studio ile yükleyin. [Samsung kurulum kılavuzu](https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/command-line-interface.html)
+
+```powershell
+python tizen/build.py
+python tizen/build.py --sign PROFIL_ADI
+```
+
+Bilgisayarda [tizen/index.html](../tizen/index.html) dosyasını açın. Ok, Enter ve Escape tuşlarını kullanın. Ekran görüntülerinde örnek cihaz verileri kullanılmıştır. Bu sürüm tarayıcıda simüle edilmiş Tizen API'leriyle kontrol edildi. Hedef TV'de kurulum, fiziksel kumanda ve sistem denetimleri henüz doğrulanmadı.
+
+## Vetro ve Home düğmesi
+
+Clear TV bağımsız bir Tizen uygulaması olarak çalışır. TV'de Vetro çalışıyorsa **Launcher → Custom launcher** bölümünden **Clear TV**'yi seçerek Home düğmesini atayın. Samsung Home'a dönmek için Custom launcher'ı kapatın. [İsteğe bağlı Vetro 0.7.3 adaptörü](../vetro/README.md), desteklenen görüntü ayarlarını ve sistem uyku zamanlayıcısını açar. Wi-Fi ve Bluetooth çıkışı Samsung Ayarları'ndan değiştirilir. [Vetro uyumluluk raporları](https://github.com/andrearicci93/vetro#reports-by-model)
+
+## Kaynaklar ve lisanslar
+
+Tasarım [tvOS Launcher](https://github.com/techgenius1/tvOS-Launcher) projesinden esinlendi. Uygulama başlatma kodu [FreeTV](https://github.com/PharmaJava/FreeTV) projesinden yararlanır. DNS listeleri ve radyo adresleri [CleanYourTV](https://github.com/smartjaganrao/cleanyourtv-samsung) projesindendir. Arka plan ImageGen ile oluşturuldu. [Material Symbols lisansı](../licenses/LICENSE-material-symbols.txt) · [Noto Sans SC lisansı](../licenses/OFL-Noto-Sans-SC.txt) · [Proje lisansı](../LICENSE)

@@ -1,6 +1,7 @@
 /* Samsung app discovery and launch adapted from FreeTV's home/tv.js (MIT). */
 (function () {
   'use strict';
+  var tr = window.ClearLanguage.translate;
 
   var tizen = window.tizen;
   var application = tizen && tizen.application;
@@ -131,7 +132,7 @@
     try {
       tizen.systeminfo.getPropertyValue('WIFI_NETWORK', function (network) {
         try {
-          done(network.status === 'ON' ? (network.ssid || 'Wi-Fi включён') : 'Wi-Fi выключен');
+          done(network.status === 'ON' ? (network.ssid || tr('Wi-Fi включён')) : tr('Wi-Fi выключен'));
         } catch (error) { done(null); }
       }, function () { done(null); });
     } catch (error) { done(null); }

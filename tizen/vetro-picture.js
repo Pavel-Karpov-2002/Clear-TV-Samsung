@@ -69,13 +69,18 @@
   }
 
   function format(item, value) {
-    if (item.choices) return item.choices.find(function (choice) { return choice.value === value; }).label;
+    var tr = window.ClearLanguage.translate;
+    if (item.choices) {
+      var label = item.choices.find(function (choice) { return choice.value === value; }).label;
+      var minutes = /^(\d+) мин$/.exec(label);
+      return minutes ? tr('{minutes} мин', {minutes: minutes[1]}) : tr(label);
+    }
     var options = fields[item.id].options;
-    return options && options[value] ? options[value] : String(value);
+    return options && options[value] ? tr(options[value]) : String(value);
   }
 
   window.VetroPicture = {
     read: read, write: write, format: format,
-    name: function (id) { return fields[id].name; }
+    name: function (id) { return window.ClearLanguage.translate(fields[id].name); }
   };
 }());

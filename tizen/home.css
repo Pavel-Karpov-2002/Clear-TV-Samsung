@@ -241,3 +241,33 @@ body.input-view { background: transparent; }
 .app-card .symbol { background: rgba(123,158,205,.27); color: #e5efff; }
 .app-card .play-logo, .app-card .wave, .app-card .horizon-logo { transform: scale(.71); }
 .app-card span:last-child { overflow-wrap: anywhere; }
+
+/* The quick controls, input dock and app library share the same graphite glass. */
+:root { --control-border: rgba(235,236,241,.32); --control-ink: 31,33,38; }
+.quick-pill, .quick-tool {
+  border-color: var(--control-border);
+  background: linear-gradient(153deg,rgba(239,238,238,.23),rgba(var(--control-ink),.4) 72%);
+}
+.connections-dock, .apps-sheet {
+  border-color: var(--control-border);
+  background: linear-gradient(153deg,rgba(83,82,87,.9),rgba(var(--control-ink),.96) 72%);
+}
+.connections-dock { background: linear-gradient(153deg,rgba(97,95,101,.66),rgba(var(--control-ink),.88)); }
+.rail-tile, .rail-tile.rail-all, .apps-sheet .app-card {
+  background: linear-gradient(153deg,rgba(230,228,228,.18),rgba(var(--control-ink),.45) 72%);
+  border: 1px solid rgba(235,236,241,.18);
+}
+.rail-tile[data-state="inactive"] { background: rgba(152,151,154,.09); }
+.apps-sheet .app-card .symbol { background: rgba(220,219,224,.13); }
+.quick-pill strong, .quick-pill small {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal;
+}
+#wifi-summary { -webkit-line-clamp: 1; }
+
+@font-face {
+  font-family: "Clear Noto SC";
+  src: url(noto-sans-sc.woff2) format("woff2");
+  font-display: swap;
+  font-weight: 400 800;
+}
+html:lang(zh) body { font-family: "Segoe UI", "Clear Noto SC", Arial, sans-serif; }
