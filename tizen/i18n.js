@@ -111,6 +111,7 @@
     "Экранная клавиатура": ["On-screen keyboard","Ekran klavyesi","屏幕键盘","Klawiatura ekranowa"],
     "Раскладка": ["Keyboard layout","Klavye düzeni","键盘布局","Układ klawiatury"],
     "Регистр": ["Shift","Büyük harf","大小写","Shift"],
+    "Символы": ["Symbols","Semboller","符号","Symbole"],
     "Пробел": ["Space","Boşluk","空格","Spacja"],
     "Удалить символ": ["Delete character","Karakteri sil","删除字符","Usuń znak"],
     "Очистить": ["Clear","Temizle","清空","Wyczyść"],

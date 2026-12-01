@@ -46,6 +46,7 @@
   var radioValues = null;
   var search = window.ClearSearch.create({
     tv: TV.available,
+    systemLanguage: TV.systemLanguage,
     catalog: function () { return Array.from(byId('featured-apps').children); },
     installed: function (done) {
       TV.installedApps(function (apps) { done(installedCards(apps)); });

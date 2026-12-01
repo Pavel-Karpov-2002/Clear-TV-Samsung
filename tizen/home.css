@@ -332,6 +332,7 @@ body.input-view { background: transparent; }
   background: rgba(231,236,248,.12); border: 1px solid rgba(228,236,250,.16); border-radius: 13px;
 }
 .search-tool { padding: 12px 19px; font-size: 20px; white-space: nowrap; }
+.search-clear { display: grid; place-items: center; width: 44px; height: 45px; padding: 0; font-size: 30px; }
 .search-mic { width: 54px; height: 52px; display: grid; place-items: center; padding: 0; }
 #search-voice-help { margin: 0 5px; font-size: 21px; }
 .search-keyboard {
@@ -339,9 +340,17 @@ body.input-view { background: transparent; }
   border-bottom: 1px solid rgba(235,240,251,.22);
 }
 .search-keys { display: flex; justify-content: center; gap: 8px; margin: 0 0 8px; }
-.search-keys button { font-size: 26px; width: 63px; height: 51px; padding: 0; }
+.search-keys button { font-size: 26px; width: 68px; height: 51px; padding: 0; }
+.search-keys .search-function { width: 87px; background: rgba(215,225,249,.19); }
 .search-keyboard-tools { margin-top: 13px; }
-.search-keyboard-tools button { width: auto; padding: 0 20px; font-size: 21px; }
+.search-keyboard-tools .search-function { width: 87px; font-size: 21px; }
+.search-keyboard-tools [data-search-command="space"] { width: 330px; }
+.search-keys .search-submit, .search-keyboard-tools [data-search-command="layout"] { display: grid; place-items: center; }
+.search-submit .lens-icon { width: 17px; height: 17px; margin-right: 4px; }
+.search-submit .lens-icon::after { width: 7px; right: -5px; bottom: -3px; }
+.globe-icon { display: block; position: relative; width: 23px; height: 23px; border: 2px solid currentColor; border-radius: 50%; }
+.globe-icon::before { content: ""; position: absolute; inset: -2px 4px; border: 1.5px solid currentColor; border-radius: 50%; }
+.globe-icon::after { content: ""; position: absolute; inset: 5px -1px; border-block: 1.5px solid currentColor; }
 .search-keys button[aria-pressed="true"] { border-color: #c6e8ed; color: #c6e8ed; }
 .search-tool:focus, .search-keys button:focus, .search-provider:focus {
   color: #101725; background: #f4f7fc; box-shadow: 0 5px 15px rgba(0,0,0,.24);

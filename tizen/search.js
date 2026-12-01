@@ -5,12 +5,19 @@
   var language = window.ClearLanguage;
   var tr = language.translate;
   var layouts = {
-    ru: 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя',
-    en: 'abcdefghijklmnopqrstuvwxyz',
-    tr: 'abcçdefgğhıijklmnoöprsştuüvyz',
-    pl: 'aąbcćdeęfghijklłmnńoópqrsśtuvwxyzźż'
+    ru: ['йцукенгшщзхъ', 'фывапролджэ', 'ячсмитьбюё'],
+    en: ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'],
+    tr: ['qwertyuıopğü', 'asdfghjklşi', 'zxcvbnmöç']
   };
-  var layoutCodes = Object.keys(layouts);
+  layouts.pl = layouts.en;
+  var languageCodes = {eng: 'en', rus: 'ru', tur: 'tr', pol: 'pl', zho: 'zh', chi: 'zh'};
+  var symbols = ['1234567890', '@#$%&-+()', '*"/:;!?'];
+  var extraSymbols = ['~`|•√π÷×¶∆', '£¢€¥^°={}', '_©®™✓[]<>'];
+
+  function keyboardLanguage(locale) {
+    var code = locale.toLowerCase().split(/[-_]/)[0];
+    return /^[a-z]{2,3}$/.test(code) ? (languageCodes[code] || code) : 'en';
+  }
   var aliases = {
     youtube: 'youtube tizen tube sponsorblock ютуб ютьюб ю туб',
     kinopoisk: 'kinopoisk кинопоиск',
@@ -77,13 +84,19 @@
     var letters = byId('search-letters');
     var appList = byId('search-apps');
     var content = byId('search-content');
-    var layout = 'ru';
+    var systemLayout = 'en';
+    var layout = 'en';
     var shifted = false;
     var numbers = false;
+    var alternate = false;
     var nativeButton = null;
     var cards = [];
     var version = 0;
-    var keyboardSettings = screen.querySelector('.search-keyboard-tools');
+    var layoutKey = screen.querySelector('[data-search-command=layout]');
+    var shiftKey = screen.querySelector('[data-search-command=shift]');
+    var numbersKey = screen.querySelector('[data-search-command=numbers]');
+    var deleteKey = screen.querySelector('[data-search-command=delete]');
+    var clearKey = screen.querySelector('[data-search-command=clear]');
     var resultsPane = byId('search-results');
     var hint = byId('search-hint');
 
@@ -96,27 +109,37 @@
     }
 
     function renderKeyboard() {
-      var source = numbers ? '1234567890-_.@!?/,:#&+()' : layouts[layout];
-      if (shifted && !numbers) source = source.toLocaleUpperCase(layout);
-      var characters = Array.from(source);
-      var middle = Math.ceil(characters.length / 2);
-      var focusedIndex = Array.from(letters.querySelectorAll('button')).indexOf(document.activeElement);
-      letters.textContent = '';
-      [characters.slice(0, middle), characters.slice(middle)].forEach(function (row) {
-        var line = document.createElement('div');
-        line.className = 'search-keys';
-        row.forEach(function (character) { line.appendChild(makeKey(character)); });
-        letters.appendChild(line);
+      var source = numbers ? (alternate ? extraSymbols : symbols) : layouts[layout];
+      var existing = Array.from(letters.querySelectorAll('[data-search-char]'));
+      var focusedIndex = existing.indexOf(document.activeElement);
+      existing.forEach(function (key) { key.remove(); });
+      source.forEach(function (row, index) {
+        var line = letters.children[index];
+        if (numbers && !alternate && layout === 'pl' && index === 1) row = 'ąćęłńóśźż';
+        if (shifted && !numbers) row = row.toLocaleUpperCase(layout);
+        Array.from(row).forEach(function (character) {
+          line.insertBefore(makeKey(character), index === 2 ? deleteKey : null);
+        });
       });
-      if (focusedIndex >= 0) letters.querySelectorAll('button')[focusedIndex].focus();
-      keyboardSettings.querySelector('[data-search-command=layout]').textContent = layout.toUpperCase();
-      keyboardSettings.querySelector('[data-search-command=numbers]').setAttribute('aria-pressed', String(numbers));
-      keyboardSettings.querySelector('[data-search-command=shift]').setAttribute('aria-pressed', String(shifted));
+      if (focusedIndex >= 0) {
+        var keys = letters.querySelectorAll('[data-search-char]');
+        keys[Math.min(focusedIndex, keys.length - 1)].focus();
+      }
+      if (systemLayout === 'en' && document.activeElement === layoutKey) numbersKey.focus();
+      layoutKey.hidden = systemLayout === 'en';
+      layoutKey.setAttribute('aria-label', tr(layouts[systemLayout] ? 'Раскладка' : 'Клавиатура Samsung'));
+      numbersKey.textContent = numbers ? 'ABC' : '?123';
+      numbersKey.setAttribute('aria-pressed', String(numbers));
+      shiftKey.textContent = numbers ? '=\\<' : '⇧';
+      shiftKey.setAttribute('aria-label', tr(numbers ? 'Символы' : 'Регистр'));
+      shiftKey.setAttribute('aria-pressed', String(numbers ? alternate : shifted));
+      letters.dataset.layout = layout;
     }
 
     function titleOf(card) { return card.getAttribute('aria-label') || card.textContent.trim(); }
 
     function renderResults() {
+      clearKey.hidden = !input.value;
       var query = input.value.trim().replace(/\s+/g, ' ');
       var words = normalize(query).split(/\s+/);
       appList.textContent = '';
@@ -169,8 +192,9 @@
 
     function start() {
       var current = ++version;
-      layout = layouts[language.current()] ? language.current() : 'en';
-      shifted = numbers = false;
+      systemLayout = keyboardLanguage(navigator.language || 'en');
+      layout = layouts[systemLayout] ? systemLayout : 'en';
+      shifted = numbers = alternate = false;
       input.value = '';
       help.hidden = true;
       resultsPane.scrollTop = 0;
@@ -191,6 +215,14 @@
         if (replacement) replacement.focus();
       });
       letters.querySelector('button').focus();
+      options.systemLanguage(function (locale) {
+        if (current !== version || screen.hidden) return;
+        systemLayout = keyboardLanguage(locale);
+        var supported = layouts[systemLayout] ? systemLayout : 'en';
+        if (layout !== 'en' && layout !== supported) layout = 'en';
+        if (!input.value && !numbers && !nativeButton) layout = supported;
+        renderKeyboard();
+      });
     }
 
     function endNative(restore) {
@@ -244,18 +276,26 @@
         }
       }
       if (command === 'layout') {
-        layout = layoutCodes[(layoutCodes.indexOf(layout) + 1) % layoutCodes.length];
-        numbers = shifted = false;
-        renderKeyboard();
+        if (!layouts[systemLayout]) startNative(button, false);
+        else {
+          layout = layout === 'en' ? systemLayout : 'en';
+          numbers = shifted = alternate = false;
+          renderKeyboard();
+        }
       }
       if (command === 'numbers' || command === 'shift') {
-        if (command === 'numbers') numbers = !numbers;
-        else { shifted = !shifted; numbers = false; }
+        if (command === 'numbers') { numbers = !numbers; alternate = false; }
+        else if (numbers) alternate = !alternate;
+        else shifted = !shifted;
         renderKeyboard();
       }
       if (command === 'space') edit(input.value + ' ');
       if (command === 'delete') backspace();
-      if (command === 'clear') edit('');
+      if (command === 'clear') { edit(''); letters.querySelector('button').focus(); }
+      if (command === 'submit') {
+        var result = resultsPane.querySelector('section:not([hidden]) button');
+        if (result) result.focus();
+      }
       if (command === 'native' || command === 'voice') startNative(button, command === 'voice');
       if (button.dataset.searchUrl) options.openUrl(button.dataset);
     });

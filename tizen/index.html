@@ -276,19 +276,27 @@
           <i class="lens-icon" aria-hidden="true"></i>
           <input id="search-query" type="text" maxlength="160" tabindex="-1" readonly
                  autocomplete="off" spellcheck="false" aria-label="Поисковый запрос" placeholder="Приложения, видео, фильмы">
+          <button type="button" class="search-tool search-clear" data-search-command="clear" aria-label="Очистить" hidden>×</button>
           <button type="button" class="search-tool" data-search-command="native">Клавиатура Samsung</button>
           <button type="button" class="search-tool search-mic" data-search-command="voice" aria-label="Голосовой ввод"><i class="mic-icon" aria-hidden="true"></i></button>
         </div>
         <p id="search-voice-help" role="status" hidden></p>
         <div class="search-keyboard" aria-label="Экранная клавиатура">
-          <div id="search-letters"></div>
+          <div id="search-letters">
+            <div class="search-keys"></div>
+            <div class="search-keys"></div>
+            <div class="search-keys">
+              <button type="button" class="search-function" data-search-command="shift" aria-label="Регистр" aria-pressed="false">⇧</button>
+              <button type="button" class="search-function" data-search-command="delete" aria-label="Удалить символ">⌫</button>
+            </div>
+          </div>
           <div class="search-keys search-keyboard-tools">
-            <button type="button" data-search-command="layout" aria-label="Раскладка"></button>
-            <button type="button" data-search-command="numbers" aria-pressed="false">123</button>
-            <button type="button" data-search-command="shift" aria-label="Регистр" aria-pressed="false">⇧</button>
-            <button type="button" data-search-command="space">Пробел</button>
-            <button type="button" data-search-command="delete" aria-label="Удалить символ">⌫</button>
-            <button type="button" data-search-command="clear">Очистить</button>
+            <button type="button" class="search-function" data-search-command="numbers" aria-pressed="false">?123</button>
+            <button type="button" class="search-function" data-search-command="layout" aria-label="Раскладка"><i class="globe-icon" aria-hidden="true"></i></button>
+            <button type="button" data-search-char=",">,</button>
+            <button type="button" data-search-command="space" aria-label="Пробел"></button>
+            <button type="button" data-search-char=".">.</button>
+            <button type="button" class="search-function search-submit" data-search-command="submit" aria-label="Поиск"><i class="lens-icon" aria-hidden="true"></i></button>
           </div>
         </div>
         <div id="search-results" class="search-results">

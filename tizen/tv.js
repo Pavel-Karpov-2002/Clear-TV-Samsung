@@ -168,6 +168,18 @@
     });
   }
 
+  function systemLanguage(done) {
+    var system = tizen && tizen.systeminfo;
+    function fallback() { done(navigator.language || 'en'); }
+    if (!system) { fallback(); return; }
+    try {
+      system.getPropertyValue('LOCALE', function (locale) {
+        if (locale && typeof locale.language === 'string' && locale.language) done(locale.language);
+        else fallback();
+      }, fallback);
+    } catch (error) { fallback(); }
+  }
+
   function audio(change) {
     var control = tizen && tizen.tvaudiocontrol;
     if (!control) return null;
@@ -189,7 +201,7 @@
 
   window.TV = {
     available: !!application, open: open, settings: settings, smartHub: smartHub, openSearchUrl: openSearchUrl,
-    wifi: wifi, wifiState: wifiState, wifiSettings: wifiSettings, audio: audio, memory: memory,
+    wifi: wifi, wifiState: wifiState, wifiSettings: wifiSettings, systemLanguage: systemLanguage, audio: audio, memory: memory,
     inputs: inputs, installedApps: installedApps, launchId: function (id, done) { launchIds([id], done); },
     showInput: showInput, hideInput: hideInput, back: back
   };
