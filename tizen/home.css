@@ -203,7 +203,7 @@ body.input-view { background: transparent; }
 .rail-tile[data-state="active"] .symbol { color: #b6e9f9; }
 .rail-tile[data-state="inactive"] .symbol { opacity: .43; filter: blur(2px); }
 .rail-tile[data-state="inactive"] { background: rgba(57,66,85,.82); color: #dce1ec; }
-.rail-tile:focus, .app-card:focus { box-shadow: 0 0 0 3px #f4fbff, 0 8px 18px rgba(2,8,18,.45); }
+.rail-tile:focus { box-shadow: 0 0 0 3px #f4fbff, 0 8px 18px rgba(2,8,18,.45); }
 .rail-tile.rail-all { background: rgba(153,176,224,.17); }
 .rail-all .symbol { font-size: 32px; }
 .rail-all span { font-size: 13px; }
@@ -225,22 +225,43 @@ body.input-view { background: transparent; }
 #connection-name:focus { outline: 3px solid #e8f4ff; outline-offset: 3px; }
 #connection-note { min-height: 25px; margin: 14px 0 0; font-size: 19px; color: #cee3f6; }
 .inputs-sheet { width: 780px; }
-.apps-sheet { width: 970px; }
-.apps-sheet h2 { font-size: 25px; margin: 22px 4px 12px; color: #e0e9fa; }
-.apps-scroll { max-height: 620px; overflow: auto; padding: 7px; }
-.apps-grid { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 13px; }
+.apps-background { filter: blur(26px); transform: scale(1.055); }
+.overlay[data-sheet="apps"] { background: rgba(15,16,19,.25); }
+.apps-sheet {
+  width: 1440px; padding: 34px 42px; border-radius: 35px; border-color: var(--control-border);
+  background: linear-gradient(155deg,rgba(74,73,78,.64),rgba(var(--control-ink),.63) 75%);
+}
+.apps-sheet h1 { margin: 0 9px 18px; }
+.apps-sheet h2 { font-size: 23px; margin: 22px 0 12px; color: #f0eef2; font-weight: 600; }
+.apps-scroll { max-height: 800px; overflow: auto; padding: 6px 9px 15px; }
+.apps-grid { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 18px; }
+.recent-apps {
+  margin: 0 -7px 23px; padding: 15px 20px 10px; border-radius: 23px;
+  background: linear-gradient(150deg,rgba(231,228,235,.22),rgba(213,211,219,.1));
+  border: 1px solid rgba(238,236,241,.23); box-shadow: inset 0 1px rgba(255,255,255,.07);
+}
+.recent-apps h2 { margin: 0 0 11px; }
+.recent-apps p { margin: 0 0 7px; color: #f1eef3; font-size: 20px; }
+.recent-apps .apps-grid { margin: 0 -14px; }
 .app-card {
-  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-  min-height: 135px; border-radius: 17px; padding: 12px 5px; background: rgba(170,193,228,.11);
-  border: 1px solid rgba(217,233,251,.19); font-size: 17px; text-align: center; line-height: 1.18;
+  position: relative; display: flex; flex-direction: column; align-items: stretch;
+  min-width: 0; border-radius: 17px; padding: 0; background: transparent;
+  font-size: 20px; text-align: center; line-height: 1.2;
 }
-.app-card .tile-art, .app-card .symbol {
-  position: static; width: 66px; height: 62px; display: flex; align-items: center; justify-content: center;
-  margin-bottom: 10px; border-radius: 15px; font-size: 31px; flex: none;
+.app-card .tile-art {
+  position: static; height: 110px; border-radius: 17px; font-size: 43px;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.21), 0 5px 11px rgba(8,8,12,.29);
 }
-.app-card .symbol { background: rgba(123,158,205,.27); color: #e5efff; }
-.app-card .play-logo, .app-card .wave, .app-card .horizon-logo { transform: scale(.71); }
-.app-card span:last-child { overflow-wrap: anywhere; }
+.app-card .generic-art { background: linear-gradient(155deg,#545259,#313037); }
+.app-card .app-monogram { font-weight: 720; letter-spacing: -.025em; }
+.app-card .app-name {
+  display: -webkit-box; min-width: 0; margin: 9px 3px 4px;
+  -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  overflow-wrap: anywhere; text-shadow: 0 2px 6px #15151b;
+}
+.app-card:focus .tile-art { box-shadow: 0 0 0 3px #f4fbff, 0 7px 16px rgba(8,8,12,.46); }
+.app-card:focus .app-name { color: #fff; font-weight: 650; }
+.apps-sheet .close { margin: 12px 9px 0; background-color: rgba(231,228,235,.14); }
 
 /* The quick controls, input dock and app library share the same graphite glass. */
 :root { --control-border: rgba(235,236,241,.32); --control-ink: 31,33,38; }
@@ -248,17 +269,15 @@ body.input-view { background: transparent; }
   border-color: var(--control-border);
   background: linear-gradient(153deg,rgba(239,238,238,.23),rgba(var(--control-ink),.4) 72%);
 }
-.connections-dock, .apps-sheet {
+.connections-dock {
   border-color: var(--control-border);
-  background: linear-gradient(153deg,rgba(83,82,87,.9),rgba(var(--control-ink),.96) 72%);
+  background: linear-gradient(153deg,rgba(97,95,101,.66),rgba(var(--control-ink),.88));
 }
-.connections-dock { background: linear-gradient(153deg,rgba(97,95,101,.66),rgba(var(--control-ink),.88)); }
-.rail-tile, .rail-tile.rail-all, .apps-sheet .app-card {
+.rail-tile, .rail-tile.rail-all {
   background: linear-gradient(153deg,rgba(230,228,228,.18),rgba(var(--control-ink),.45) 72%);
   border: 1px solid rgba(235,236,241,.18);
 }
 .rail-tile[data-state="inactive"] { background: rgba(152,151,154,.09); }
-.apps-sheet .app-card .symbol { background: rgba(220,219,224,.13); }
 .quick-pill strong, .quick-pill small {
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal;
 }

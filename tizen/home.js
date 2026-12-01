@@ -11,6 +11,13 @@
   var inputsSignature = '';
   var selectedConnection = null;
   var appsRequest = 0;
+  var recentAppsKey = 'cleartv.recent-apps';
+  var recentAppsLimit = 6;
+  var recentApps = [];
+  try {
+    var savedApps = JSON.parse(localStorage.getItem(recentAppsKey));
+    if (Array.isArray(savedApps)) recentApps = savedApps.slice(0, recentAppsLimit);
+  } catch (error) {}
   var catalog = window.SettingsCatalog;
   var pictureItems = [];
   var controlsKind = 'picture';
@@ -406,6 +413,7 @@
     if (id) overlay.dataset.sheet = id;
     else delete overlay.dataset.sheet;
     home.classList.toggle('panel-background', id === 'panel');
+    home.classList.toggle('apps-background', id === 'apps');
   }
 
   function openSheet(id) {
@@ -418,6 +426,10 @@
     overlay.hidden = false;
     sheet.hidden = false;
     setOverlay(id);
+    if (id === 'apps') {
+      sheet.querySelector('.apps-scroll').scrollTop = 0;
+      refreshInstalledApps();
+    }
     if (id === 'settings-screen') {
       renderSettings();
       activeTab().focus();
@@ -430,7 +442,6 @@
       renderInputs(true);
       updateInputs();
     }
-    if (id === 'apps') refreshInstalledApps();
     if (id === 'memory') refreshMemory();
   }
 
@@ -575,11 +586,55 @@
     var text = document.createElement('span');
     button.type = 'button';
     button.className = 'app-card' + (tile ? ' ' + tile.classList[1] : '');
+    button.setAttribute('aria-label', label);
     Object.keys(data).forEach(function (name) { button.dataset[name] = data[name]; });
-    button.appendChild(tile ? tile.querySelector('.tile-art').cloneNode(true) : symbol(icon));
+    var art = tile ? tile.querySelector('.tile-art').cloneNode(true) : document.createElement('span');
+    art.setAttribute('aria-hidden', 'true');
+    if (!tile) {
+      art.className = 'tile-art generic-art';
+      if (icon) art.appendChild(symbol(icon));
+      else {
+        var initials = label.trim().split(/\s+/).slice(0, 2).map(function (word) {
+          return Array.from(word)[0];
+        });
+        art.textContent = initials.join('').toUpperCase();
+        art.classList.add('app-monogram');
+      }
+    }
+    button.appendChild(art);
+    text.className = 'app-name';
     text.textContent = label;
     button.appendChild(text);
     return button;
+  }
+
+  function appKey(data) {
+    if (data.installedApp) return 'installed:' + data.installedApp;
+    if (data.app) return 'preset:' + data.app;
+    if (data.open === 'radio') return 'radio';
+  }
+
+  function renderRecentApps() {
+    var list = byId('recent-apps');
+    var focused = list.contains(document.activeElement) ? appKey(document.activeElement.dataset) : null;
+    var cards = byId('apps').querySelectorAll('#featured-apps .app-card, #installed-apps .app-card');
+    var catalog = Object.create(null);
+    Array.from(cards).forEach(function (card) { catalog[appKey(card.dataset)] = card; });
+    list.textContent = '';
+    recentApps.forEach(function (key) {
+      if (typeof key !== 'string' || !catalog[key]) return;
+      var card = catalog[key].cloneNode(true);
+      list.appendChild(card);
+      if (key === focused) card.focus();
+    });
+    byId('recent-apps-empty').hidden = !!list.children.length;
+  }
+
+  function recordApp(data) {
+    var key = appKey(data);
+    recentApps = [key].concat(recentApps.filter(function (entry) { return entry !== key; })).slice(0, recentAppsLimit);
+    try { localStorage.setItem(recentAppsKey, JSON.stringify(recentApps)); } catch (error) {}
+    if (currentSheet() === byId('apps')) renderRecentApps();
   }
 
   function buildFeaturedApps() {
@@ -598,15 +653,17 @@
     var list = byId('installed-apps');
     section.hidden = true;
     list.textContent = '';
+    renderRecentApps();
     TV.installedApps(function (apps) {
       if (current !== appsRequest || currentSheet() !== byId('apps')) return;
       var seen = {};
       apps.forEach(function (item) {
         if (Object.prototype.hasOwnProperty.call(seen, item.id)) return;
         seen[item.id] = true;
-        list.appendChild(appCard(item.name, 'tv', {installedApp: item.id}));
+        list.appendChild(appCard(item.name, '', {installedApp: item.id}));
       });
       section.hidden = !list.children.length;
+      renderRecentApps();
     });
   }
   function showInput(source) {
@@ -661,6 +718,7 @@
     }
     if (restore.isConnected && !restore.disabled) restore.focus();
     else buttonsWithin(previous || home)[0].focus();
+    if (previous && previous.id === 'apps') renderRecentApps();
   }
 
   function message(title, details) {
@@ -669,7 +727,7 @@
     openSheet('message');
   }
 
-  function requestLaunch(start, label, details) {
+  function requestLaunch(start, label, details, data) {
     if (launchPending) return;
     if (!TV.available) {
       message(label, tr('В браузере показан интерфейс. Это действие доступно на телевизоре.'));
@@ -679,6 +737,7 @@
     var origin = currentSheet();
     start(function (opened) {
       launchPending = false;
+      if (opened && data) recordApp(data);
       if (!opened && currentSheet() === origin) message(label, details);
     });
   }
@@ -787,13 +846,16 @@
     var button = event.target.closest('button');
     if (!button || inputBusy || pictureBusy) return;
     var data = button.dataset;
-    if (data.open) openSheet(data.open);
+    if (data.open) {
+      if (data.open === 'radio') recordApp(data);
+      openSheet(data.open);
+    }
     if (data.native) showNative(data.native);
     if (data.railPort) openInputDetail(Number(data.railPort), true);
     if (data.inputPort) openInputDetail(Number(data.inputPort), false);
     if (data.phone) showPhone(data.phone);
     if (data.installedApp) {
-      requestLaunch(function (done) { TV.launchId(data.installedApp, done); }, button.textContent, tr('Откройте приложение из Smart Hub.'));
+      requestLaunch(function (done) { TV.launchId(data.installedApp, done); }, button.getAttribute('aria-label'), tr('Откройте приложение из Smart Hub.'), data);
     }
     if (data.pictureItem) adjustPicture(data.pictureItem);
     if (data.pictureStep) updateDraft(Number(data.pictureStep));
@@ -813,7 +875,7 @@
     if (data.action) actions[data.action]();
     if (data.station) playRadio(data.station);
     if (data.app) {
-      requestLaunch(function (done) { TV.open(data.app, done); }, button.getAttribute('aria-label') || button.textContent.trim(), tr(appErrors[data.app]));
+      requestLaunch(function (done) { TV.open(data.app, done); }, button.getAttribute('aria-label') || button.textContent.trim(), tr(appErrors[data.app]), data);
     }
   });
 

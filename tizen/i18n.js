@@ -55,6 +55,8 @@
     "Занято ОЗУ": ["RAM in use","Kullanılan bellek","已用内存","Użycie pamięci RAM"],
     "Обслуживание ТВ": ["TV device care","TV cihaz bakımı","电视设备维护","Konserwacja telewizora"],
     "Все приложения": ["All Apps","Tüm Uygulamalar","所有应用","Wszystkie aplikacje"],
+    "Недавние запуски": ["Recently opened","Son açılanlar","已打开的应用","Ostatnio otwierane"],
+    "Здесь появятся приложения, которые вы откроете.": ["Apps you open will appear here.","Açtığınız uygulamalar burada görünür.","打开的应用会在此显示。","Tutaj pojawią się otwarte aplikacje."],
     "На телевизоре": ["Installed on the TV","TV'de yüklü","电视上已安装","Zainstalowane na telewizorze"],
     "Реклама и телеметрия": ["Advertising and telemetry","Reklam ve telemetri","广告与遥测","Reklamy i telemetria"],
     "DNS-фильтр настраивается на роутере или DNS-сервере. После настройки телевизор использует его в фоне.": ["Set up DNS filtering on your router or DNS server. The TV uses it in the background once configured.","DNS filtresini yönlendiricide veya DNS sunucusunda ayarlayın. TV, ayarlandıktan sonra filtreyi arka planda kullanır.","请在路由器或 DNS 服务器上配置过滤。配置完成后，电视会在后台使用该过滤规则。","Skonfiguruj filtr DNS na routerze lub serwerze DNS. Telewizor będzie go używać w tle."],
