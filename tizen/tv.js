@@ -52,6 +52,15 @@
     } catch (error) { fallback(); }
   }
 
+  function wifiSettings(done) {
+    if (!application) { done(false); return; }
+    function fallback() { settings(done); }
+    try {
+      var control = new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/setting/wifi');
+      application.launchAppControl(control, null, function () { done(true); }, fallback);
+    } catch (error) { fallback(); }
+  }
+
   function smartHub(done) {
     launchIds(['com.samsung.tv.home.media', 'com.samsung.tv.csfs'], done);
   }
@@ -136,15 +145,27 @@
     try { tizen.tvwindow.hide(function () {}, function () {}, 'MAIN'); } catch (error) {}
   }
 
-  function wifi(done) {
+  function wifiState(done) {
     if (!tizen || !tizen.systeminfo) { done(null); return; }
     try {
       tizen.systeminfo.getPropertyValue('WIFI_NETWORK', function (network) {
         try {
-          done(network.status === 'ON' ? (network.ssid || tr('Wi-Fi включён')) : tr('Wi-Fi выключен'));
+          if (network.status !== 'ON' && network.status !== 'OFF') { done(null); return; }
+          var signal = network.signalStrength;
+          done({
+            enabled: network.status === 'ON',
+            ssid: network.status === 'ON' && typeof network.ssid === 'string' ? network.ssid : '',
+            signal: Number.isFinite(signal) && signal >= 0 && signal <= 1 ? Math.round(signal * 100) : null
+          });
         } catch (error) { done(null); }
       }, function () { done(null); });
     } catch (error) { done(null); }
+  }
+
+  function wifi(done) {
+    wifiState(function (state) {
+      done(state ? (state.enabled ? (state.ssid || tr('Wi-Fi включён')) : tr('Wi-Fi выключен')) : null);
+    });
   }
 
   function audio(change) {
@@ -168,6 +189,8 @@
 
   window.TV = {
     available: !!application, open: open, settings: settings, smartHub: smartHub, openSearchUrl: openSearchUrl,
-    wifi: wifi, audio: audio, memory: memory, inputs: inputs, installedApps: installedApps, launchId: function (id, done) { launchIds([id], done); }, showInput: showInput, hideInput: hideInput, back: back
+    wifi: wifi, wifiState: wifiState, wifiSettings: wifiSettings, audio: audio, memory: memory,
+    inputs: inputs, installedApps: installedApps, launchId: function (id, done) { launchIds([id], done); },
+    showInput: showInput, hideInput: hideInput, back: back
   };
 }());

@@ -53,6 +53,14 @@
     },
     openUrl: openSearchResult
   });
+  var wireless = window.ClearWireless.create({
+    row: settingRow,
+    path: catalog.nativePath,
+    openSettings: function (kind) {
+      requestLaunch(kind === 'wifi' ? TV.wifiSettings : TV.settings,
+        kind === 'wifi' ? 'Wi-Fi' : 'Bluetooth', catalog.nativePath(kind));
+    }
+  });
 
   function setFormatters() {
     var locale = language.locale();
@@ -331,7 +339,10 @@
 
   function callShortcut(key) {
     var target = assignments[key] || Object.keys(catalog.shortcuts[key][1])[0];
-    if (target === 'inputs') {
+    if (target === 'wifi' || target === 'bluetooth') {
+      openSheet('wireless');
+      wireless.show(target);
+    } else if (target === 'inputs') {
       openSheet('inputs');
     } else if (target === 'audio') {
       selectedSection = 'sound';
@@ -714,6 +725,7 @@
     if (!frames.length || inputBusy || pictureBusy) return;
     var frame = frames.pop();
     if (frame.sheet.id === 'search-screen') search.leave();
+    if (frame.sheet.id === 'wireless') wireless.leave();
     frame.sheet.hidden = true;
     var previous = currentSheet();
     if (previous) {
@@ -1030,6 +1042,7 @@
     if (document.hidden) return;
     tick();
     if (currentSheet() === byId('panel')) refreshPanel();
+    if (currentSheet() === byId('wireless')) wireless.resume();
     updateInputs();
     if (currentSheet() === byId('settings-screen') && selectedSection === 'sound') refreshAudio();
   });

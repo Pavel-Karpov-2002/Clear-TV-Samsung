@@ -12,6 +12,7 @@
   <script defer src="vetro-picture.js"></script>
   <script defer src="connections.js"></script>
   <script defer src="search.js"></script>
+  <script defer src="wireless.js"></script>
   <script defer src="home.js"></script>
 </head>
 <body>
@@ -206,8 +207,20 @@
         </div>
       </section>
 
-      <section id="apps" class="sheet apps-sheet" role="dialog" aria-modal="true" aria-labelledby="apps-title" hidden>
-        <h1 id="apps-title">Все приложения</h1>
+      <section id="wireless" class="sheet settings-dialog wireless-sheet" role="dialog" aria-modal="true" aria-labelledby="wireless-title" hidden>
+        <h1 id="wireless-title"></h1>
+        <p id="wireless-status" class="sheet-subtitle" role="status"></p>
+        <div id="wireless-current" class="native-path" hidden></div>
+        <div id="wireless-devices" class="wireless-devices" hidden></div>
+        <p id="wireless-path" class="native-path"></p>
+        <div class="sheet-actions">
+          <button type="button" class="close" id="wireless-refresh" hidden>Обновить</button>
+          <button type="button" class="close" id="wireless-system">Настройки Samsung</button>
+          <button type="button" class="close" data-action="back">Назад</button>
+        </div>
+      </section>
+
+      <section id="apps" class="sheet apps-sheet" role="dialog" aria-modal="true" aria-label="Все приложения" hidden>
         <div class="apps-scroll">
           <section class="recent-apps" aria-labelledby="recent-apps-title">
             <h2 id="recent-apps-title">Недавние запуски</h2>
