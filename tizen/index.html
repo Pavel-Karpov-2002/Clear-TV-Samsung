@@ -3,58 +3,160 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; frame-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; media-src https:; font-src 'self'; object-src 'none'; base-uri 'none'">
   <title>Clear TV</title>
   <link rel="stylesheet" href="home.css">
+  <script defer src="tv.js"></script>
+  <script defer src="settings.js"></script>
+  <script defer src="home.js"></script>
 </head>
 <body>
   <main id="stage">
-    <section id="home" aria-labelledby="title">
-      <button id="settings-button" type="button" aria-haspopup="dialog">
-        <img class="settings-icon" src="settings.png" alt=""><span class="sr-only">Настройки Clear TV</span>
-      </button>
-      <h1 id="title">Clear TV</h1>
-      <div class="home-caption">Приложения</div>
-      <div class="features" aria-label="Смотреть">
-        <button type="button" class="feature youtube" data-app="youtube"><span>YouTube</span></button>
-        <button type="button" class="feature kinopoisk" data-app="kinopoisk"><span>Кинопоиск</span></button>
-        <button type="button" class="feature ivi" data-app="ivi"><span>Иви</span></button>
-      </div>
-      <ul id="platter" class="shelf" aria-label="Приложения и магазин">
-        <li><button type="button" class="tile youtube" data-app="youtube">YouTube</button></li>
-        <li><button type="button" class="tile kinopoisk" data-app="kinopoisk">Кинопоиск</button></li>
-        <li><button type="button" class="tile ivi" data-app="ivi">Иви</button></li>
-        <li><button type="button" class="tile browser" data-app="browser">Браузер</button></li>
-        <li><button type="button" class="tile store" data-app="store">Магазин</button></li>
-      </ul>
-      <p id="status" role="status" aria-live="polite"></p>
-    </section>
+    <div id="home">
+      <div class="wallpaper" aria-hidden="true"></div>
+      <header class="masthead">
+        <span class="wordmark"><span class="wordmark-light"></span>Clear TV</span>
+        <button id="panel-button" class="control-button" data-open="panel" aria-label="Панель управления">
+          <span class="sliders" aria-hidden="true"><i></i><i></i></span>
+          <span>Управление</span>
+        </button>
+      </header>
+      <section class="clock" aria-label="Дата и время">
+        <div id="date" class="date"></div>
+        <time id="clock"></time>
+      </section>
+      <div class="dock-area">
+        <nav class="dock" aria-label="Избранное">
+          <button id="first-tile" class="tile youtube" data-app="youtube" aria-label="YouTube + SponsorBlock">
+            <span class="tile-art"><i class="play-logo"></i></span><span class="tile-label">YouTube + SponsorBlock</span>
+          </button>
+          <button class="tile radio" data-open="radio" aria-label="Lo-Fi радио">
+            <span class="tile-art"><i class="wave"><b></b><b></b><b></b><b></b><b></b></i></span><span class="tile-label">Lo-Fi радио</span>
+          </button>
+          <button class="tile horizon" data-app="browser" aria-label="Horizon">
+            <span class="tile-art"><i class="horizon-logo"></i></span><span class="tile-label">Horizon</span>
+          </button>
+          <button class="tile kino" data-app="kinopoisk" aria-label="Кинопоиск">
+            <span class="tile-art"><span>К</span></span><span class="tile-label">Кинопоиск</span>
+          </button>
+          <button class="tile ivi" data-app="ivi" aria-label="Иви">
+            <span class="tile-art"><span>ivi</span></span><span class="tile-label">Иви</span>
+          </button>
+          <button id="hdmi-tile" class="tile sources" data-quick="inputs" aria-label="HDMI">
+            <span class="tile-art"><i class="port-logo"></i></span><span class="tile-label">HDMI</span>
+          </button>
+          <button class="tile apps" data-open="apps" aria-label="Приложения">
+            <span class="tile-art"><i class="grid-logo"><b></b><b></b><b></b><b></b></i></span><span class="tile-label">Приложения</span>
+          </button>
+        </nav>
 
-    <section id="settings" class="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
-      <div class="box">
-        <h2 id="settings-title">Быстрые настройки</h2>
-        <div class="settings-grid">
-          <button class="row" id="theme" type="button"><img src="sunny.png" alt="">Оформление<span id="theme-value" class="value"></span></button>
-          <button class="row" id="motion" type="button"><img src="calm.png" alt="">Анимация<span id="motion-value" class="value"></span></button>
-          <button class="row" id="dock-size" type="button"><img src="apps.png" alt="">Размер панели<span id="dock-value" class="value"></span></button>
-          <button class="row" id="settings-close" type="button"><img src="home.png" alt="">Назад</button>
+      </div>
+    </div>
+
+    <div id="overlay" class="overlay" hidden>
+      <section id="panel" class="control-panel" role="dialog" aria-modal="true" aria-label="Панель управления" hidden>
+        <div class="quick-grid">
+          <button class="quick-pill" data-quick="wifi"><i class="symbol blue" aria-hidden="true">wifi</i><span><strong>Wi-Fi</strong><small id="wifi-summary">Подключение</small></span></button>
+          <button class="quick-pill" data-quick="bluetooth"><i class="symbol blue" aria-hidden="true">bluetooth</i><span><strong>Bluetooth</strong><small>Устройства и звук</small></span></button>
+          <button class="quick-pill" data-native="deviceCare"><i class="symbol" aria-hidden="true">monitor</i><span><strong>Диагностика</strong><small>Обслуживание ТВ</small></span></button>
+          <button class="quick-pill" data-native="pictureMode"><i class="symbol" aria-hidden="true">palette</i><span><strong>Изображение</strong><small>Режим экрана</small></span></button>
+          <button class="quick-pill" data-quick="sound"><i class="symbol" aria-hidden="true">volume_up</i><span><strong>Звук</strong><small id="audio-summary">Громкость и выход</small></span></button>
+          <button class="quick-pill" data-native="sleep"><i class="symbol" aria-hidden="true">sleep</i><span><strong>Таймер сна</strong><small>Автоотключение ТВ</small></span></button>
+          <button class="quick-pill" data-native="accessibility"><i class="symbol gold" aria-hidden="true">help</i><span><strong>Доступность</strong><small>Зрение и слух</small></span></button>
+          <button class="quick-pill" data-native="screenOff"><i class="symbol coral" aria-hidden="true">power_settings_new</i><span><strong>Экран</strong><small>Отключение экрана</small></span></button>
         </div>
-        <p id="settings-status" role="status" aria-live="polite"></p>
-        <p class="settings-hint">OK — выбрать · Назад — закрыть</p>
-      </div>
-    </section>
+        <div class="quick-tools">
+          <button class="quick-tool" data-quick="inputs" aria-label="Источники"><i class="symbol" aria-hidden="true">devices</i></button>
+          <button class="quick-tool" data-action="home" aria-label="Samsung Home"><i class="symbol" aria-hidden="true">home</i></button>
+          <button class="quick-tool" data-open="settings-screen" aria-label="Настройки"><i class="symbol" aria-hidden="true">settings</i></button>
+          <button class="quick-tool" data-open="radio" aria-label="Lo-Fi радио"><i class="symbol" aria-hidden="true">nights_stay</i></button>
+        </div>
+        <p id="quick-caption" aria-hidden="true"></p>
+      </section>
 
-    <section id="app-help" class="sheet" role="dialog" aria-modal="true" aria-labelledby="app-help-title" hidden>
-      <div class="box">
-        <h2 id="app-help-title"></h2>
-        <p id="app-help-text"></p>
-        <button class="row" id="help-store" type="button">Открыть магазин</button>
-        <button class="row" id="help-close" type="button">Назад</button>
-        <p id="help-status" role="status" aria-live="polite"></p>
-      </div>
-    </section>
+      <section id="settings-screen" class="settings-screen" role="dialog" aria-modal="true" aria-labelledby="settings-heading" hidden>
+        <div class="settings-nav">
+          <h1 id="settings-heading">Настройки</h1>
+          <nav id="settings-tabs" aria-label="Разделы настроек"></nav>
+        </div>
+        <div class="settings-content" aria-labelledby="settings-title">
+          <h2 id="settings-title"></h2>
+          <div id="settings-rows"></div>
+          <div id="settings-audio" hidden>
+            <div class="audio-live">
+              <strong>Громкость телевизора</strong>
+              <output id="volume-level">—</output>
+            </div>
+            <div class="audio-buttons">
+              <button class="settings-row" data-audio="down" aria-label="Уменьшить громкость">−</button>
+              <button class="settings-row" data-audio="up" aria-label="Увеличить громкость">+</button>
+              <button class="settings-row" data-audio="mute">Без звука</button>
+            </div>
+            <p id="audio-status" role="status"></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="setting-detail" class="sheet settings-dialog" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+        <h1 id="detail-title"></h1>
+        <p class="sheet-subtitle">Путь в меню «Все настройки»</p>
+        <p id="detail-path" class="native-path"></p>
+        <div class="sheet-actions">
+          <button class="close" data-action="settings">Открыть настройки Samsung</button>
+          <button class="close" data-action="back">Назад</button>
+        </div>
+      </section>
+
+      <section id="shortcut-picker" class="sheet settings-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcut-title" hidden>
+        <h1 id="shortcut-title"></h1>
+        <div id="shortcut-options" class="station-list"></div>
+        <button class="close" data-action="back">Назад</button>
+      </section>
+      <section id="radio" class="sheet" role="dialog" aria-modal="true" aria-labelledby="radio-title" hidden>
+        <h1 id="radio-title">Lo-Fi радио</h1>
+        <p id="radio-status" class="sheet-subtitle" role="status">Выберите станцию</p>
+        <div class="station-list">
+          <button class="card" data-station="lofi" aria-pressed="false"><strong>Lofi Chillhop Beats</strong><small>Lo-fi и downtempo</small></button>
+          <button class="card" data-station="piano" aria-pressed="false"><strong>Peaceful Piano</strong><small>Фортепиано и классика</small></button>
+        </div>
+        <div class="sheet-actions">
+          <button id="radio-stop" class="close" data-action="stop" disabled>Остановить</button>
+          <button class="close" data-action="blackout">Чёрный экран</button>
+          <button class="close" data-action="back">Назад</button>
+        </div>
+      </section>
+      <section id="inputs" class="sheet" role="dialog" aria-modal="true" aria-labelledby="inputs-title" hidden>
+        <h1 id="inputs-title">Источники</h1>
+        <p id="input-status" class="sheet-subtitle" role="status"></p>
+        <div id="input-list" class="station-list"></div>
+        <button class="close" data-action="back">Назад</button>
+      </section>
+      <section id="apps" class="sheet" role="dialog" aria-modal="true" aria-labelledby="apps-title" hidden>
+        <h1 id="apps-title">Приложения</h1>
+        <div class="panel-grid">
+          <button class="card" data-app="youtube"><strong>YouTube + SponsorBlock</strong></button>
+          <button class="card" data-open="radio"><strong>Lo-Fi радио</strong></button>
+          <button class="card" data-app="browser"><strong>Horizon</strong></button>
+          <button class="card" data-app="kinopoisk"><strong>Кинопоиск</strong></button>
+          <button class="card" data-app="ivi"><strong>Иви</strong></button>
+          <button class="card" data-app="store"><strong>Samsung Apps</strong></button>
+        </div>
+        <button class="close" data-action="back">Назад</button>
+      </section>
+      <section id="privacy" class="sheet" role="dialog" aria-modal="true" aria-labelledby="privacy-title" hidden>
+        <h1 id="privacy-title">Реклама и телеметрия</h1>
+        <p class="sheet-subtitle">DNS-фильтр настраивается на роутере или DNS-сервере. После настройки телевизор использует его в фоне.</p>
+        <div class="dns-note"><strong>Список Samsung для Pi-hole</strong><span>23 домена рекламы и телеметрии. Файл и инструкция есть в репозитории Clear TV Samsung.</span></div>
+        <button class="close" data-action="back">Назад</button>
+      </section>
+      <section id="message" class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="message-title" hidden>
+        <h1 id="message-title"></h1>
+        <p id="message-text" class="sheet-subtitle"></p>
+        <button class="close" data-action="back">Назад</button>
+      </section>
+    </div>
+    <div id="blackout" hidden><button data-action="blackout" aria-label="Вернуться к плееру"></button></div>
+    <audio id="audio" preload="none"></audio>
   </main>
-  <script src="tv.js"></script>
-  <script src="home.js"></script>
 </body>
 </html>
