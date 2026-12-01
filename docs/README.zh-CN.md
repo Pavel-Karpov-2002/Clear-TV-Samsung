@@ -28,9 +28,15 @@
 | :---: | :---: |
 | [![Wi-Fi](screenshots/10-wifi.jpg)](screenshots/10-wifi.jpg) | [![蓝牙](screenshots/11-bluetooth.jpg)](screenshots/11-bluetooth.jpg) |
 
+| 主屏幕壁纸 | USB 照片预览 |
+| :---: | :---: |
+| [![主屏幕壁纸](screenshots/12-wallpapers.jpg)](screenshots/12-wallpapers.jpg) | [![USB 照片预览](screenshots/13-usb-wallpaper.jpg)](screenshots/13-usb-wallpaper.jpg) |
+
 ## 使用方法
 
 - 用遥控器方向键移动焦点，按 **OK** 打开，按 **返回** 返回上一级。通过 **控制 → 设置 → 启动器语言** 切换语言，选择会自动保存。
+- **Clear TV 外观 → 主屏幕壁纸**提供六张内置壁纸。连接 USB 存储设备后，左侧会出现 **USB** 磁贴。可以打开文件夹，预览不超过 12 MB 的 JPG、PNG 或 WebP 图片并设为壁纸。拔出 USB 后壁纸仍会保留。播放视频或音乐请打开 **Samsung Home → 已连接设备 → 信号源 → USB**。
+- **Lo-Fi 电台**提供七个频道，其中五个来自 [SomaFM](https://somafm.com/listen/)。
 - 使用控制按钮旁的放大镜查找应用，或在 YouTube 和 Kinopoisk 上搜索内容。YouTube 优先通过 TizenTube 打开，Kinopoisk 在浏览器中打开。在支持语音输入的电视上，麦克风按钮会打开 Samsung 键盘。
 - 左侧栏最多显示三个已连接或已保存的 HDMI 输入。电视报告无信号时，图标会变暗并模糊。通过「连接」查看所有输入并保存自定义名称。若固件只报告已插线，磁贴会保持清晰。
 - 控制面板显示内存使用情况，并通过 Tizen 控制音量、静音和 HDMI。三星专属项目会显示其在「所有设置」中的路径。
@@ -55,4 +61,4 @@ Clear TV 可以作为独立的 Tizen 应用运行。若电视上的 Vetro 已正
 
 ## 来源与许可证
 
-界面设计参考 [tvOS Launcher](https://github.com/techgenius1/tvOS-Launcher)，应用启动使用了 [FreeTV](https://github.com/PharmaJava/FreeTV) 的成果，DNS 列表和电台地址来自 [CleanYourTV](https://github.com/smartjaganrao/cleanyourtv-samsung)。壁纸由 ImageGen 生成。 [Material Symbols 许可证](../licenses/LICENSE-material-symbols.txt) · [Noto Sans SC 许可证](../licenses/OFL-Noto-Sans-SC.txt) · [项目许可证](../LICENSE)
+界面设计参考 [tvOS Launcher](https://github.com/techgenius1/tvOS-Launcher)，应用启动使用了 [FreeTV](https://github.com/PharmaJava/FreeTV) 的成果，DNS 列表和 Lofi Chillhop Beats 的播放地址来自 [CleanYourTV](https://github.com/smartjaganrao/cleanyourtv-samsung)。壁纸由 ImageGen 生成。 [Material Symbols 许可证](../licenses/LICENSE-material-symbols.txt) · [Noto Sans SC 许可证](../licenses/OFL-Noto-Sans-SC.txt) · [项目许可证](../LICENSE)

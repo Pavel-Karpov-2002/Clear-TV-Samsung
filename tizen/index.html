@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; media-src https:; connect-src http://127.0.0.1:8099; font-src 'self'; object-src 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; media-src https:; connect-src http://127.0.0.1:8099; font-src 'self'; object-src 'none'; base-uri 'none'">
   <title>Clear TV</title>
   <link rel="stylesheet" href="home.css">
   <script defer src="i18n.js"></script>
@@ -13,6 +13,7 @@
   <script defer src="connections.js"></script>
   <script defer src="search.js"></script>
   <script defer src="wireless.js"></script>
+  <script defer src="wallpapers.js"></script>
   <script defer src="home.js"></script>
 </head>
 <body>
@@ -35,6 +36,9 @@
       </section>
         <aside class="connections-dock" aria-label="Подключения">
           <div id="connection-tiles"></div>
+          <button type="button" id="usb-rail" class="rail-tile rail-all" data-open="usb-picker" aria-label="USB-накопители" hidden>
+            <i class="usb-stick" aria-hidden="true"></i><span>USB</span>
+          </button>
           <button id="all-connections" class="rail-tile rail-all" data-open="inputs" aria-label="Все подключения">
             <i class="symbol" aria-hidden="true">devices</i><span>Подключения</span>
           </button>
@@ -150,13 +154,10 @@
         <div id="shortcut-options" class="station-list"></div>
         <button class="close" data-action="back">Назад</button>
       </section>
-      <section id="radio" class="sheet" role="dialog" aria-modal="true" aria-labelledby="radio-title" hidden>
+      <section id="radio" class="sheet radio-sheet" role="dialog" aria-modal="true" aria-labelledby="radio-title" hidden>
         <h1 id="radio-title">Lo-Fi радио</h1>
         <p id="radio-status" class="sheet-subtitle" role="status">Выберите станцию</p>
-        <div class="station-list">
-          <button class="card" data-station="lofi" aria-pressed="false"><strong>Lofi Chillhop Beats</strong><small>Lo-fi и downtempo</small></button>
-          <button class="card" data-station="piano" aria-pressed="false"><strong>Peaceful Piano</strong><small>Фортепиано и классика</small></button>
-        </div>
+        <div id="radio-stations" class="station-list"></div>
         <div class="sheet-actions">
           <button id="radio-stop" class="close" data-action="stop" disabled>Остановить</button>
           <button class="close" data-action="blackout">Чёрный экран</button>
@@ -167,11 +168,42 @@
         <h1 id="inputs-title">Подключения</h1>
         <p id="input-status" class="sheet-subtitle" role="status"></p>
         <div id="input-list" class="station-list picture-options"></div>
+        <button type="button" id="usb-inputs" class="settings-row" data-open="usb-picker" hidden><span>USB-накопители</span><span id="usb-input-count"></span></button>
         <div class="input-phones">
           <button class="card phone-card" data-phone="galaxy"><i class="symbol" aria-hidden="true">smartphone</i><span><strong>Samsung Galaxy</strong><small>Smart View</small></span></button>
           <button class="card phone-card" data-phone="iphone"><i class="symbol" aria-hidden="true">cast</i><span><strong>iPhone</strong><small>AirPlay 2</small></span></button>
         </div>
         <button class="close" data-action="back">Назад</button>
+      </section>
+
+      <section id="wallpaper-picker" class="sheet settings-dialog wallpaper-sheet" role="dialog" aria-modal="true" aria-labelledby="wallpaper-title" hidden>
+        <h1 id="wallpaper-title">Фон главного экрана</h1>
+        <div id="wallpaper-choices" class="wallpaper-grid"></div>
+        <div class="sheet-actions">
+          <button type="button" class="close" data-open="usb-picker">Выбрать с USB</button>
+          <button type="button" class="close" data-action="back">Назад</button>
+        </div>
+      </section>
+
+      <section id="usb-picker" class="sheet settings-dialog usb-sheet" role="dialog" aria-modal="true" aria-labelledby="usb-title" hidden>
+        <h1 id="usb-title">USB-накопители</h1>
+        <p id="usb-status" class="sheet-subtitle" role="status"></p>
+        <div id="usb-files" class="usb-files"></div>
+        <div class="sheet-actions">
+          <button type="button" id="usb-up" class="close" hidden>На уровень выше</button>
+          <button type="button" class="close" data-action="home">Samsung Home</button>
+          <button type="button" class="close" data-action="back">Назад</button>
+        </div>
+      </section>
+
+      <section id="usb-photo" class="sheet settings-dialog usb-photo-sheet" role="dialog" aria-modal="true" aria-labelledby="usb-photo-title" hidden>
+        <h1 id="usb-photo-title"></h1>
+        <img id="usb-photo-preview" alt="">
+        <p id="usb-photo-status" role="status"></p>
+        <div class="sheet-actions">
+          <button type="button" class="close" id="usb-apply">Сделать фоном</button>
+          <button type="button" class="close" data-action="back">Назад</button>
+        </div>
       </section>
 
       <section id="connection-detail" class="sheet settings-dialog" role="dialog" aria-modal="true" aria-labelledby="connection-title" hidden>

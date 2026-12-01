@@ -7,7 +7,7 @@ button:focus { outline: none; }
 button:disabled { opacity: .44; cursor: default; }
 #stage { width: 1920px; height: 1080px; position: absolute; transform-origin: 0 0; overflow: hidden; }
 #home, .wallpaper, .overlay, #blackout { position: absolute; inset: 0; }
-.wallpaper { background: #1d2b42 url(night-lake.jpg) center center / cover no-repeat; }
+.wallpaper { background: #1d2b42 var(--home-photo, url(night-lake.jpg)) center center / cover no-repeat; }
 .warm .wallpaper { filter: sepia(.34) saturate(1.25) hue-rotate(339deg); }
 .wallpaper::after {
   content: ""; position: absolute; inset: 0;
@@ -80,6 +80,24 @@ button:disabled { opacity: .44; cursor: default; }
 .panel-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px; }
 .station-list { display: grid; grid-template-columns: 1fr; gap: 13px; }
 .station-list:empty { display: none; }
+.radio-sheet { width: 1000px; }
+.radio-sheet .station-list { grid-template-columns: repeat(2,minmax(0,1fr)); max-height: 470px; overflow: auto; padding: 5px; }
+.wallpaper-sheet { width: 1150px; }
+.wallpaper-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.wallpaper-choice { padding: 0 0 11px; background: rgba(235,235,240,.12); border-radius: 17px; overflow: hidden; font-size: 21px; }
+.wallpaper-choice img { display: block; width: 100%; height: 190px; object-fit: cover; margin-bottom: 8px; }
+.wallpaper-choice:focus { box-shadow: 0 0 0 3px #f4fbff; }
+.wallpaper-choice[aria-pressed=true] { background: rgba(237,237,240,.25); }
+.usb-sheet { width: 930px; }
+.usb-files { max-height: 485px; overflow: auto; padding: 4px; }
+.usb-files .settings-row { min-height: 60px; font-size: 23px; }
+.usb-files span:first-child { overflow-wrap: anywhere; min-width: 0; }
+.usb-files span + span { flex-shrink: 0; }
+.usb-photo-sheet { width: 1050px; }
+#usb-photo-title { font-size: 32px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#usb-photo-preview { display: block; width: 100%; height: 525px; object-fit: contain; border-radius: 16px; background: #17171a; }
+#usb-photo-status { min-height: 25px; margin: 14px 0 0; font-size: 20px; }
+#usb-inputs { margin-top: 12px; }
 .card { padding: 19px 21px; min-height: 86px; text-align: left; border-radius: 20px; border: 1px solid rgba(215,228,247,.22); background: rgba(172,195,225,.12); }
 .card.accent { background: linear-gradient(140deg,rgba(170,163,219,.33),rgba(172,195,225,.13)); }
 .card strong, .card small, .dns-note span { display: block; }
@@ -218,6 +236,8 @@ body.input-view { background: transparent; }
 .rail-all .symbol { font-size: 32px; }
 .rail-all span { font-size: 13px; }
 .connections-dock .rail-all { height: 76px; }
+.usb-stick { position: relative; display: block; width: 35px; height: 18px; border: 2px solid #e6eced; border-radius: 5px; margin-right: 8px; }
+.usb-stick::after { content: ""; position: absolute; width: 9px; top: 2px; bottom: 2px; left: 100%; border: 2px solid #e6eced; border-left: 0; border-radius: 0 2px 2px 0; }
 .panel-background .connections-dock { visibility: hidden; }
 .ram-meter { display: block; width: 100%; height: 11px; border-radius: 20px; overflow: hidden; background: rgba(210,222,247,.22); }
 .ram-meter > span { display: block; height: 100%; width: 0; border-radius: inherit; background: #a7d6f7; }

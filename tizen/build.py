@@ -11,7 +11,9 @@ SOURCE = Path(__file__).resolve().parent
 OUT = SOURCE.parent / "out"
 FILES = (
     "config.xml", "icon.png", "index.html", "home.css", "i18n.js",
-    "home.js", "tv.js", "settings.js", "vetro-picture.js", "connections.js", "search.js", "wireless.js", "night-lake.jpg",
+    "home.js", "tv.js", "settings.js", "vetro-picture.js", "connections.js", "search.js", "wireless.js", "wallpapers.js",
+    "night-lake.jpg", "wallpapers/torii.jpg", "wallpapers/coast.jpg", "wallpapers/cabin.jpg",
+    "wallpapers/dunes.jpg", "wallpapers/aurora.jpg",
     "controls-backdrop.jpg", "controls-icons.woff2", "noto-sans-sc.woff2",
     "blocklists/pihole-blocklist.txt", "blocklists/samsung-ads-telemetry.txt",
 )

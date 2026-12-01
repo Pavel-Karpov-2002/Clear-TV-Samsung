@@ -28,9 +28,15 @@ Cam görünümlü ana ekranı, denetim paneli, HDMI yuvası ve uygulama kitaplı
 | :---: | :---: |
 | [![Wi-Fi](screenshots/10-wifi.jpg)](screenshots/10-wifi.jpg) | [![Bluetooth](screenshots/11-bluetooth.jpg)](screenshots/11-bluetooth.jpg) |
 
+| Ana ekran duvar kâğıtları | USB fotoğraf önizlemesi |
+| :---: | :---: |
+| [![Ana ekran duvar kâğıtları](screenshots/12-wallpapers.jpg)](screenshots/12-wallpapers.jpg) | [![USB fotoğraf önizlemesi](screenshots/13-usb-wallpaper.jpg)](screenshots/13-usb-wallpaper.jpg) |
+
 ## Başlatıcıyı kullanma
 
 - Kumandanın ok tuşlarıyla ilerleyin, **OK** ile açın ve **Geri** ile dönün. Dil seçimi **Kontroller → Ayarlar → Başlatıcı Dili** bölümündedir. Seçim kaydedilir.
+- **Clear TV Görünümü → Ana ekran duvar kâğıdı** bölümünde altı arka plan vardır. USB sürücüsü bağlanınca solda bir **USB** kutucuğu görünür. Klasörleri açabilir, 12 MB’a kadar JPG, PNG veya WebP görüntülerini önizleyip duvar kâğıdı yapabilirsiniz. USB çıkarıldığında kaydedilen arka plan kalır. Video ve müzik için **Samsung Home → Bağlı Cihazlar → Kaynaklar → USB** yolunu kullanın.
+- **Lo-Fi Radyo** bölümünde beşi [SomaFM](https://somafm.com/listen/) yayını olmak üzere yedi istasyon vardır.
 - Denetimler yanındaki büyüteçle uygulamaları bulun veya YouTube ve Kinopoisk'te içerik arayın. YouTube önce TizenTube'u dener, Kinopoisk tarayıcıda açılır. Mikrofon düğmesi, TV destekliyorsa dikte için Samsung klavyesini açar.
 - Sol yuvada en fazla üç bağlı veya kayıtlı HDMI girişi görünür. TV sinyal olmadığını bildirirse simge soluk ve bulanık görünür. **Bağlantılar** tüm girişleri listeler ve özel ad kaydetmenizi sağlar. TV yalnızca kablonun bağlı olduğunu bildiriyorsa kutucuk net kalır.
 - Denetim paneli RAM kullanımını gösterir. Ses seviyesi, sesi kapatma ve HDMI seçimi Tizen üzerinden çalışır. Samsung'a özgü ayarların **Tüm Ayarlar** menüsündeki yolu gösterilir.
@@ -55,4 +61,4 @@ Clear TV bağımsız bir Tizen uygulaması olarak çalışır. TV'de Vetro çal�
 
 ## Kaynaklar ve lisanslar
 
-Tasarım [tvOS Launcher](https://github.com/techgenius1/tvOS-Launcher) projesinden esinlendi. Uygulama başlatma kodu [FreeTV](https://github.com/PharmaJava/FreeTV) projesinden yararlanır. DNS listeleri ve radyo adresleri [CleanYourTV](https://github.com/smartjaganrao/cleanyourtv-samsung) projesindendir. Arka plan ImageGen ile oluşturuldu. [Material Symbols lisansı](../licenses/LICENSE-material-symbols.txt) · [Noto Sans SC lisansı](../licenses/OFL-Noto-Sans-SC.txt) · [Proje lisansı](../LICENSE)
+Tasarım [tvOS Launcher](https://github.com/techgenius1/tvOS-Launcher) projesinden esinlendi. Uygulama başlatma kodu [FreeTV](https://github.com/PharmaJava/FreeTV) projesinden yararlanır. DNS listeleri ve Lofi Chillhop Beats yayın adresi [CleanYourTV](https://github.com/smartjaganrao/cleanyourtv-samsung) projesindendir. Arka plan ImageGen ile oluşturuldu. [Material Symbols lisansı](../licenses/LICENSE-material-symbols.txt) · [Noto Sans SC lisansı](../licenses/OFL-Noto-Sans-SC.txt) · [Proje lisansı](../LICENSE)

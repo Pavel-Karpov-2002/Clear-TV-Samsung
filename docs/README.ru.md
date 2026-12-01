@@ -28,6 +28,10 @@
 | :---: | :---: |
 | [![Wi-Fi](screenshots/10-wifi.jpg)](screenshots/10-wifi.jpg) | [![Bluetooth](screenshots/11-bluetooth.jpg)](screenshots/11-bluetooth.jpg) |
 
+| Фоны главного экрана | Просмотр картинки с USB |
+| :---: | :---: |
+| [![Фоны главного экрана](screenshots/12-wallpapers.jpg)](screenshots/12-wallpapers.jpg) | [![Просмотр картинки с USB](screenshots/13-usb-wallpaper.jpg)](screenshots/13-usb-wallpaper.jpg) |
+
 Скриншоты сделаны в Edge с демонстрационными данными Tizen. В браузере проверены навигация, фокус, панели, Wi-Fi и сопряжение Bluetooth с имитацией API. Для версии 0.5.1 установка и подключение устройств на телевизоре ещё не проверены.
 
 Плитка **Wi-Fi** показывает текущую сеть и открывает системный список для смены сети и ввода пароля. **Bluetooth** показывает обнаруженные устройства и запускает сопряжение, если прошивка предоставляет API. Выход звука выбирается в настройках Samsung.
@@ -54,6 +58,8 @@
 
 ## Что открывает лаунчер
 
+- В разделе **Оформление Clear TV → Фон главного экрана** доступно шесть встроенных фонов. Подключённая флешка появляется в левой панели как плитка **USB**. Можно открыть папку, посмотреть JPG, PNG или WebP до 12 МБ и сохранить картинку как фон. Фон остаётся после извлечения флешки. Для видео и музыки откройте **Samsung Home → Подключённые устройства → Источники → USB**.
+- В разделе **Lo-Fi радио** семь станций, включая пять потоков [SomaFM](https://somafm.com/listen/).
 - **YouTube + SponsorBlock** открывает установленный [TizenTube Cobalt](https://github.com/reisxd/TizenTube/blob/main/docs/README.md). Пакет TizenTube устанавливается отдельно.
 - **Lo-Fi радио** включает Chillhop Beats или Peaceful Piano. Музыка продолжает играть при закрытии панели в Clear TV. «Чёрный экран» скрывает интерфейс плеера, следующая кнопка возвращает изображение.
 - **Horizon**, **Кинопоиск**, **Иви** и **Samsung Apps** открываются через Tizen. Установите нужные приложения для своего региона. [Horizon для Samsung](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser)
@@ -86,6 +92,6 @@ Clear TV можно запускать из списка приложений. �
 - Визуальный референс — режим Night Scenes в [tvOS Launcher](https://github.com/techgenius1/tvOS-Launcher). В Clear TV собственная реализация интерфейса для Tizen.
 - Обои [night-lake.jpg](../tizen/night-lake.jpg) созданы встроенным ImageGen по запросу «Фотореалистичный пейзаж Доломитовых Альп в синий час для телеэкрана 16:9. Горный гребень справа, спокойное небо слева, отражение гор в озере, серо-синие и приглушённые лавандовые тона, лёгкий розово-золотой свет у горизонта».
 - Значки настроек и панели взяты из [Material Symbols Rounded](https://github.com/google/material-design-icons) под [Apache 2.0](../licenses/LICENSE-material-symbols.txt).
-- Списки DNS и адреса радиостанций взяты из [CleanYourTV Samsung](https://github.com/smartjaganrao/cleanyourtv-samsung/tree/4b16007e7af75db153aff06c3ec8a73368660039) под [MIT](../licenses/CleanYourTV-MIT.txt).
+- Списки DNS и адрес потока Lofi Chillhop Beats взяты из [CleanYourTV Samsung](https://github.com/smartjaganrao/cleanyourtv-samsung/tree/4b16007e7af75db153aff06c3ec8a73368660039) под [MIT](../licenses/CleanYourTV-MIT.txt).
 - Поиск и запуск приложений опираются на код предыдущей версии Clear TV и [FreeTV](https://github.com/PharmaJava/FreeTV/tree/2938b09f1f781c2636c13ba9a5babbb6d4204fd0). Условия MIT сохранены в [LICENSE](../LICENSE).
 - Документация предыдущего интерфейса и скрипта Free My TV доступна в [версии a0f6f91](https://github.com/Pavel-Karpov-2002/Clear-TV-Samsung/tree/a0f6f91e5d6b18a13657d8c6d8c359201c9e8fe5).

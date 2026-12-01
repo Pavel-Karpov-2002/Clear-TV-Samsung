@@ -28,9 +28,15 @@ A remote-first launcher for Samsung Smart TV with a glass home screen, a control
 | :---: | :---: |
 | [![Wi-Fi](docs/screenshots/10-wifi.jpg)](docs/screenshots/10-wifi.jpg) | [![Bluetooth](docs/screenshots/11-bluetooth.jpg)](docs/screenshots/11-bluetooth.jpg) |
 
+| Home screen wallpapers | USB photo preview |
+| :---: | :---: |
+| [![Home screen wallpapers](docs/screenshots/12-wallpapers.jpg)](docs/screenshots/12-wallpapers.jpg) | [![USB photo preview](docs/screenshots/13-usb-wallpaper.jpg)](docs/screenshots/13-usb-wallpaper.jpg) |
+
 ## Using the launcher
 
 - Use the remote arrows to move, **OK** to open and **Back** to return. Open **Controls → Settings → Launcher Language** to switch languages. Clear TV remembers the selection.
+- **Clear TV Appearance → Home screen wallpaper** offers six built-in scenes. When Tizen mounts a USB drive, a USB tile appears on the left. Open it to browse folders, preview JPG, PNG or WebP images up to 12 MB, and save one as the wallpaper. The saved wallpaper stays after unplugging. For video and music, open **Samsung Home → Connected Devices → Sources → USB**.
+- **Lo-Fi Radio** includes seven streams. [SomaFM](https://somafm.com/listen/) · [YourClassical Peaceful Piano](https://www.yourclassical.org/playlist/peaceful-piano-stream)
 - Use the magnifying glass next to Controls to find apps or send a content query to YouTube or Kinopoisk. YouTube tries TizenTube first and offers a browser shortcut. Kinopoisk opens in the browser. The microphone button opens the Samsung keyboard for dictation where the TV supports it.
 - The left dock shows up to three connected or saved HDMI inputs. A known missing signal dims and blurs the icon. **Connections** lists all inputs and lets you save custom names. If firmware reports only a connected cable, the tile stays clear.
 - The control panel shows RAM usage and offers volume, mute and HDMI controls through Tizen. Samsung-only options show the path in **All Settings**.
@@ -58,4 +64,4 @@ Clear TV runs as a standalone Tizen app. If Vetro is already working on your TV,
 
 ## Credits and licenses
 
-Inspired by [tvOS Launcher](https://github.com/techgenius1/tvOS-Launcher). App launching uses work from [FreeTV](https://github.com/PharmaJava/FreeTV). DNS lists and station URLs come from [CleanYourTV](https://github.com/smartjaganrao/cleanyourtv-samsung). The wallpaper was generated with ImageGen. Icons use [Material Symbols](licenses/LICENSE-material-symbols.txt). The included Simplified Chinese font subset uses [Noto Sans SC](licenses/OFL-Noto-Sans-SC.txt). [Project license](LICENSE) · [Earlier Free My TV documentation](https://github.com/Pavel-Karpov-2002/Clear-TV-Samsung/tree/a0f6f91e5d6b18a13657d8c6d8c359201c9e8fe5)
+Inspired by [tvOS Launcher](https://github.com/techgenius1/tvOS-Launcher). App launching uses work from [FreeTV](https://github.com/PharmaJava/FreeTV). The DNS lists and Lofi Chillhop Beats stream come from [CleanYourTV](https://github.com/smartjaganrao/cleanyourtv-samsung). The built-in wallpapers were generated with ImageGen. Icons use [Material Symbols](licenses/LICENSE-material-symbols.txt). The included Simplified Chinese font subset uses [Noto Sans SC](licenses/OFL-Noto-Sans-SC.txt). [Project license](LICENSE) · [Earlier Free My TV documentation](https://github.com/Pavel-Karpov-2002/Clear-TV-Samsung/tree/a0f6f91e5d6b18a13657d8c6d8c359201c9e8fe5)

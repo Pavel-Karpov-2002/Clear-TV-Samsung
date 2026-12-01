@@ -33,7 +33,7 @@
   var overlay = byId('overlay');
   var blackout = byId('blackout');
   var audio = byId('audio');
-  var stationButtons = Array.from(byId('radio').querySelectorAll('[data-station]'));
+  var stationButtons = [];
   var frames = [];
   var lastTile = byId('first-tile');
   var activeStation = null;
@@ -41,7 +41,6 @@
   var inputBusy = false;
   var watchingInput = false;
   var launchPending = false;
-  var warm = false;
   var dateFormatter, clockFormatter, memoryFormatter;
   var radioStatus = 'Выберите станцию';
   var radioValues = null;
@@ -61,6 +60,11 @@
         kind === 'wifi' ? 'Wi-Fi' : 'Bluetooth', catalog.nativePath(kind));
     }
   });
+  var wallpapers = window.ClearWallpapers.create({
+    row: settingRow,
+    current: function (id) { return currentSheet() === byId(id); },
+    open: openSheet
+  });
 
   function setFormatters() {
     var locale = language.locale();
@@ -69,8 +73,13 @@
     memoryFormatter = new Intl.NumberFormat(locale, {minimumFractionDigits: 2, maximumFractionDigits: 2});
   }
   var stations = {
-    lofi: { name: 'Lofi Chillhop Beats', url: 'https://play.streamafrica.net/lofiradio' },
-    piano: { name: 'Peaceful Piano', url: 'https://stream.zeno.fm/0r0xa792kwzuv' }
+    lofi: { name: 'Lofi Chillhop Beats', detail: 'Lo-fi и downtempo', url: 'https://play.streamafrica.net/lofiradio' },
+    piano: { name: 'Peaceful Piano', detail: 'Фортепиано и классика', url: 'https://peacefulpiano.stream.publicradio.org/peacefulpiano.mp3' },
+    fluid: { name: 'SomaFM Fluid', detail: 'Инструментальный хип-хоп', url: 'https://ice.somafm.com/fluid-128-mp3' },
+    groove: { name: 'SomaFM Groove Salad', detail: 'Эмбиент и chillout', url: 'https://ice.somafm.com/groovesalad-128-mp3' },
+    classic: { name: 'SomaFM Groove Salad Classic', detail: 'Классический downtempo', url: 'https://ice.somafm.com/gsclassic-128-mp3' },
+    blender: { name: 'SomaFM Beat Blender', detail: 'Deep house и downtempo', url: 'https://ice.somafm.com/beatblender-128-mp3' },
+    lush: { name: 'SomaFM Lush', detail: 'Мягкий вокал и электроника', url: 'https://ice.somafm.com/lush-128-mp3' }
   };
   var appErrors = {
     youtube: 'Установите TizenTube Cobalt. Плитка открывает именно клиент с SponsorBlock.',
@@ -92,17 +101,6 @@
     byId('date').textContent = dateFormatter.format(now);
     byId('clock').textContent = clockFormatter.format(now);
   }
-
-  function renderScene() {
-    document.body.classList.toggle('warm', warm);
-  }
-
-  function toggleScene() {
-    warm = !warm;
-    renderScene();
-    try { localStorage.setItem('cleartv.warm-scene', String(warm)); } catch (error) {}
-  }
-
 
   function renderTabs() {
     var tabs = byId('settings-tabs');
@@ -199,7 +197,7 @@
       });
     } else if (selectedSection === 'appearance') {
       group(tr('Главный экран'));
-      row(tr('Пейзаж'), warm ? tr('Тёплый закат') : tr('Синие сумерки'), 'action', 'scene');
+      row(tr('Фон главного экрана'), wallpapers.name(), 'open', 'wallpaper-picker');
       hdmiRow();
     } else {
       if (selectedSection === 'picture') {
@@ -225,6 +223,7 @@
     connectionSignature = '';
     inputsSignature = '';
     renderConnectionRail();
+    setupStations();
     renderRadio(radioStatus, radioValues);
     rerenderAt('language', code);
   }
@@ -445,6 +444,7 @@
     overlay.hidden = false;
     sheet.hidden = false;
     setOverlay(id);
+    if (id === 'wallpaper-picker') wallpapers.showChoices();
     if (id === 'apps') {
       sheet.querySelector('.apps-scroll').scrollTop = 0;
       refreshInstalledApps();
@@ -464,6 +464,7 @@
       updateInputs();
     }
     if (id === 'memory') refreshMemory();
+    if (id === 'usb-picker') wallpapers.showUsb();
   }
 
   function symbol(name) {
@@ -723,9 +724,12 @@
 
   function closeSheet() {
     if (!frames.length || inputBusy || pictureBusy) return;
+    if (currentSheet() === byId('usb-picker') && wallpapers.goUp()) return;
     var frame = frames.pop();
     if (frame.sheet.id === 'search-screen') search.leave();
     if (frame.sheet.id === 'wireless') wireless.leave();
+    if (frame.sheet.id === 'usb-photo') wallpapers.closePhoto();
+    if (frame.sheet.id === 'usb-picker') wallpapers.closeUsb();
     frame.sheet.hidden = true;
     var previous = currentSheet();
     if (previous) {
@@ -733,6 +737,10 @@
       setOverlay(previous.id);
       if (previous.id === 'panel') refreshPanel();
       if (previous.id === 'inputs') renderInputs(false);
+      if (previous.id === 'usb-picker') wallpapers.resumeUsb();
+      if (previous.id === 'settings-screen' && selectedSection === 'appearance') {
+        previous.querySelector('[data-open=wallpaper-picker]').lastElementChild.textContent = wallpapers.name();
+      }
     } else {
       setOverlay(null);
       overlay.hidden = true;
@@ -743,7 +751,7 @@
     if (!restore.isConnected && restore.dataset.railPort) {
       restore = byId('connection-tiles').querySelector('[data-rail-port="' + restore.dataset.railPort + '"]') || byId('all-connections');
     }
-    if (restore.isConnected && !restore.disabled) restore.focus();
+    if (restore.isConnected && !restore.disabled && restore.getClientRects().length) restore.focus();
     else buttonsWithin(previous || home)[0].focus();
     if (previous && previous.id === 'apps') renderRecentApps();
   }
@@ -788,6 +796,25 @@
       if (target === 'youtube' && !opened && currentSheet() === origin) {
         TV.openSearchUrl(webUrl, 'web', finish);
       } else finish(opened);
+    });
+  }
+
+  function setupStations() {
+    var list = byId('radio-stations');
+    list.textContent = '';
+    stationButtons = Object.keys(stations).map(function (key) {
+      var button = document.createElement('button');
+      var name = document.createElement('strong');
+      var detail = document.createElement('small');
+      button.type = 'button';
+      button.className = 'card';
+      button.dataset.station = key;
+      name.textContent = stations[key].name;
+      detail.textContent = tr(stations[key].detail);
+      button.appendChild(name);
+      button.appendChild(detail);
+      list.appendChild(button);
+      return button;
     });
   }
 
@@ -871,7 +898,6 @@
     picture: function () { showVetroControls('picture'); },
     sleep: function () { showVetroControls('sleep'); },
     blackout: toggleBlackout,
-    scene: function () { toggleScene(); rerenderAt('action', 'scene'); },
     toggleHdmi: function () {
       showHdmi = !showHdmi;
       applyPreferences();
@@ -1015,7 +1041,6 @@
     if (activeStation) stopRadio('Соединение прервано. Выберите станцию снова.');
   });
 
-  try { warm = localStorage.getItem('cleartv.warm-scene') === 'true'; } catch (error) {}
   try {
     var prefs = JSON.parse(localStorage.getItem('cleartv.control-panel'));
     if (prefs) {
@@ -1029,6 +1054,8 @@
   byId('hdmi-tile').hidden = !showHdmi;
   setFormatters();
   setupTabs();
+  setupStations();
+  renderRadio(radioStatus, radioValues);
   buildFeaturedApps();
   renderConnectionRail();
   updateInputs();
@@ -1040,6 +1067,7 @@
   window.addEventListener('resize', resize);
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
+    wallpapers.refresh();
     tick();
     if (currentSheet() === byId('panel')) refreshPanel();
     if (currentSheet() === byId('wireless')) wireless.resume();
@@ -1049,6 +1077,6 @@
   resize();
   tick();
   setInterval(tick, 1000 * 15);
-  renderScene();
+  wallpapers.start();
   lastTile.focus();
 }());
