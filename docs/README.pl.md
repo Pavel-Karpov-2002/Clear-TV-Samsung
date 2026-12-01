@@ -6,11 +6,12 @@ Launcher dla telewizorów Samsung Smart TV, obsługiwany pilotem. Zawiera szklan
 
 ![Ekran główny Clear TV](screenshots/01-home.jpg)
 
-[Panel sterowania](screenshots/02-controls.jpg) · [Ustawienia](screenshots/04-settings.jpg) · [Regulacja obrazu](screenshots/05-vetro-picture.jpg) · [Połączenia](screenshots/06-connections.jpg) · [Wszystkie aplikacje](screenshots/07-all-apps.jpg)
+[Panel sterowania](screenshots/02-controls.jpg) · [Ustawienia](screenshots/04-settings.jpg) · [Regulacja obrazu](screenshots/05-vetro-picture.jpg) · [Połączenia](screenshots/06-connections.jpg) · [Wszystkie aplikacje](screenshots/07-all-apps.jpg) · [Wyszukiwanie](screenshots/08-search.jpg)
 
 ## Obsługa launchera
 
 - Strzałki pilota zmieniają zaznaczenie, **OK** otwiera wybrany element, a **Wstecz** wraca. Język zmienisz w menu **Sterowanie → Ustawienia → Język launchera**. Wybór zostaje zapisany.
+- Lupa obok panelu sterowania wyszukuje aplikacje i przekazuje zapytania do YouTube i Kinopoisk. YouTube najpierw próbuje otworzyć TizenTube, a Kinopoisk otwiera się w przeglądarce. Przycisk mikrofonu otwiera klawiaturę Samsung do dyktowania na obsługiwanych telewizorach.
 - Lewy pasek pokazuje do trzech podłączonych lub zapisanych wejść HDMI. Po zgłoszeniu braku sygnału przez telewizor ikona jest przyciemniona i rozmyta. **Połączenia** zawierają pełną listę oraz opcję nadania własnych nazw. Kafelek pozostaje wyraźny, gdy telewizor zgłasza wyłącznie podłączony przewód.
 - Panel wyświetla użycie pamięci RAM. Głośność, wyciszenie i wybór HDMI są obsługiwane przez Tizen. Przy opcjach systemowych Samsung widoczna jest ścieżka w menu **Wszystkie ustawienia**.
 - **Wszystkie aplikacje** pokazują skróty Clear TV oraz widoczne aplikacje zgłoszone przez Tizen. **YouTube + SponsorBlock** uruchamia osobno zainstalowany [TizenTube Cobalt](https://github.com/reisxd/TizenTube/blob/main/docs/README.md). Radio Lo-Fi działa w Clear TV. [Horizon](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser), Kinopoisk, Ivi i Samsung Apps otwierają się jako osobne aplikacje, jeśli są dostępne.

@@ -6,11 +6,12 @@
 
 ![Clear TV 主屏幕](screenshots/01-home.jpg)
 
-[控制面板](screenshots/02-controls.jpg) · [设置](screenshots/04-settings.jpg) · [图像控制](screenshots/05-vetro-picture.jpg) · [连接](screenshots/06-connections.jpg) · [所有应用](screenshots/07-all-apps.jpg)
+[控制面板](screenshots/02-controls.jpg) · [设置](screenshots/04-settings.jpg) · [图像控制](screenshots/05-vetro-picture.jpg) · [连接](screenshots/06-connections.jpg) · [所有应用](screenshots/07-all-apps.jpg) · [搜索](screenshots/08-search.jpg)
 
 ## 使用方法
 
 - 用遥控器方向键移动焦点，按 **OK** 打开，按 **返回** 返回上一级。通过 **控制 → 设置 → 启动器语言** 切换语言，选择会自动保存。
+- 使用控制按钮旁的放大镜查找应用，或在 YouTube 和 Kinopoisk 上搜索内容。YouTube 优先通过 TizenTube 打开，Kinopoisk 在浏览器中打开。在支持语音输入的电视上，麦克风按钮会打开 Samsung 键盘。
 - 左侧栏最多显示三个已连接或已保存的 HDMI 输入。电视报告无信号时，图标会变暗并模糊。通过「连接」查看所有输入并保存自定义名称。若固件只报告已插线，磁贴会保持清晰。
 - 控制面板显示内存使用情况，并通过 Tizen 控制音量、静音和 HDMI。三星专属项目会显示其在「所有设置」中的路径。
 - 「所有应用」包含 Clear TV 快捷方式和 Tizen 报告的可见应用。「YouTube + SponsorBlock」打开另行安装的 [TizenTube Cobalt](https://github.com/reisxd/TizenTube/blob/main/docs/README.md)。Lo-Fi 电台在 Clear TV 中播放。[Horizon](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser)、Kinopoisk、Ivi 与 Samsung Apps 在可用时作为独立应用打开。

@@ -45,6 +45,14 @@
   var dateFormatter, clockFormatter, memoryFormatter;
   var radioStatus = 'Выберите станцию';
   var radioValues = null;
+  var search = window.ClearSearch.create({
+    tv: TV.available,
+    catalog: function () { return Array.from(byId('featured-apps').children); },
+    installed: function (done) {
+      TV.installedApps(function (apps) { done(installedCards(apps)); });
+    },
+    openUrl: openSearchResult
+  });
 
   function setFormatters() {
     var locale = language.locale();
@@ -413,7 +421,7 @@
     if (id) overlay.dataset.sheet = id;
     else delete overlay.dataset.sheet;
     home.classList.toggle('panel-background', id === 'panel');
-    home.classList.toggle('apps-background', id === 'apps');
+    home.classList.toggle('apps-background', id === 'apps' || id === 'search-screen');
   }
 
   function openSheet(id) {
@@ -433,6 +441,8 @@
     if (id === 'settings-screen') {
       renderSettings();
       activeTab().focus();
+    } else if (id === 'search-screen') {
+      search.start();
     } else {
       buttonsWithin(sheet)[0].focus();
     }
@@ -656,15 +666,19 @@
     renderRecentApps();
     TV.installedApps(function (apps) {
       if (current !== appsRequest || currentSheet() !== byId('apps')) return;
-      var seen = {};
-      apps.forEach(function (item) {
-        if (Object.prototype.hasOwnProperty.call(seen, item.id)) return;
-        seen[item.id] = true;
-        list.appendChild(appCard(item.name, '', {installedApp: item.id}));
-      });
+      installedCards(apps).forEach(function (card) { list.appendChild(card); });
       section.hidden = !list.children.length;
       renderRecentApps();
     });
+  }
+
+  function installedCards(apps) {
+    var seen = Object.create(null);
+    return apps.filter(function (item) {
+      if (seen[item.id]) return false;
+      seen[item.id] = true;
+      return true;
+    }).map(function (item) { return appCard(item.name, '', {installedApp: item.id}); });
   }
   function showInput(source) {
     if (inputBusy || watchingInput) return;
@@ -699,6 +713,7 @@
   function closeSheet() {
     if (!frames.length || inputBusy || pictureBusy) return;
     var frame = frames.pop();
+    if (frame.sheet.id === 'search-screen') search.leave();
     frame.sheet.hidden = true;
     var previous = currentSheet();
     if (previous) {
@@ -739,6 +754,28 @@
       launchPending = false;
       if (opened && data) recordApp(data);
       if (!opened && currentSheet() === origin) message(label, details);
+    });
+  }
+
+  function openSearchResult(data) {
+    var target = data.searchTarget;
+    var webUrl = data.searchWeb || data.searchUrl;
+    if (!TV.available) {
+      window.open(webUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    if (launchPending) return;
+    var origin = currentSheet();
+    launchPending = true;
+    function finish(opened) {
+      launchPending = false;
+      if (!opened && currentSheet() === origin) message(tr('Поиск'), tr('Телевизор не смог открыть результаты.'));
+    }
+    TV.openSearchUrl(data.searchUrl, target, function (opened) {
+      if (target === 'youtube' && opened) recordApp({app: 'youtube'});
+      if (target === 'youtube' && !opened && currentSheet() === origin) {
+        TV.openSearchUrl(webUrl, 'web', finish);
+      } else finish(opened);
     });
   }
 
@@ -884,6 +921,7 @@
       ? event.target.getAttribute('aria-label') : '';
   });
   var panel = byId('panel-button');
+  var searchButton = byId('search-button');
   home.addEventListener('focusin', function (event) {
     if (event.target.classList.contains('tile')) lastTile = event.target;
   });
@@ -891,6 +929,7 @@
     var key = event.keyCode;
     var focused = document.activeElement;
     if (!blackout.hidden) { event.preventDefault(); if (!event.repeat) toggleBlackout(); return; }
+    if (currentSheet() === byId('search-screen') && search.onKey(event)) return;
     if (key === 27 || key === 10009) {
       event.preventDefault();
       if (event.repeat) return;
@@ -937,8 +976,13 @@
       else if (key === 40 && rail[railIndex + 1]) rail[railIndex + 1].focus();
       return;
     }
+    if (focused === panel || focused === searchButton) {
+      if (key === 40) lastTile.focus();
+      if (key === 37) searchButton.focus();
+      if (key === 39) panel.focus();
+      return;
+    }
     if (key === 38) { panel.focus(); return; }
-    if (focused === panel) { if (key === 40) lastTile.focus(); return; }
     var dock = buttonsWithin(home.querySelector('.dock'));
     var index = dock.indexOf(focused);
     if (key === 37 && index === 0) { rail[0].focus(); return; }

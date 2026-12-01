@@ -11,6 +11,7 @@
   <script defer src="settings.js"></script>
   <script defer src="vetro-picture.js"></script>
   <script defer src="connections.js"></script>
+  <script defer src="search.js"></script>
   <script defer src="home.js"></script>
 </head>
 <body>
@@ -19,10 +20,13 @@
       <div class="wallpaper" aria-hidden="true"></div>
       <header class="masthead">
         <span class="wordmark"><span class="wordmark-light"></span>Clear TV</span>
-        <button id="panel-button" class="control-button" data-open="panel" aria-label="Панель управления">
-          <span class="sliders" aria-hidden="true"><i></i><i></i></span>
-          <span>Управление</span>
-        </button>
+        <div class="masthead-actions">
+          <button id="search-button" class="control-button search-trigger" data-open="search-screen" aria-label="Поиск"><i class="lens-icon" aria-hidden="true"></i></button>
+          <button id="panel-button" class="control-button" data-open="panel" aria-label="Панель управления">
+            <span class="sliders" aria-hidden="true"><i></i><i></i></span>
+            <span>Управление</span>
+          </button>
+        </div>
       </header>
       <section class="clock" aria-label="Дата и время">
         <div id="date" class="date"></div>
@@ -217,6 +221,42 @@
           </div>
         </div>
         <button class="close" data-action="back">Назад</button>
+      </section>
+      <section id="search-screen" class="search-screen" role="dialog" aria-modal="true" aria-labelledby="search-title" hidden>
+        <header class="search-header">
+          <h1 id="search-title">Поиск</h1>
+          <button class="close" data-action="back">Назад</button>
+        </header>
+        <div class="search-input-line">
+          <i class="lens-icon" aria-hidden="true"></i>
+          <input id="search-query" type="text" maxlength="160" tabindex="-1" readonly
+                 autocomplete="off" spellcheck="false" aria-label="Поисковый запрос" placeholder="Приложения, видео, фильмы">
+          <button type="button" class="search-tool" data-search-command="native">Клавиатура Samsung</button>
+          <button type="button" class="search-tool search-mic" data-search-command="voice" aria-label="Голосовой ввод"><i class="mic-icon" aria-hidden="true"></i></button>
+        </div>
+        <p id="search-voice-help" role="status" hidden></p>
+        <div class="search-keyboard" aria-label="Экранная клавиатура">
+          <div id="search-letters"></div>
+          <div class="search-keys search-keyboard-tools">
+            <button type="button" data-search-command="layout" aria-label="Раскладка"></button>
+            <button type="button" data-search-command="numbers" aria-pressed="false">123</button>
+            <button type="button" data-search-command="shift" aria-label="Регистр" aria-pressed="false">⇧</button>
+            <button type="button" data-search-command="space">Пробел</button>
+            <button type="button" data-search-command="delete" aria-label="Удалить символ">⌫</button>
+            <button type="button" data-search-command="clear">Очистить</button>
+          </div>
+        </div>
+        <div id="search-results" class="search-results">
+          <p id="search-hint">Введите название приложения или запрос, например «котики на YouTube».</p>
+          <section id="search-app-section" aria-labelledby="search-app-title" hidden>
+            <h2 id="search-app-title">Приложения</h2>
+            <div id="search-apps" class="apps-grid"></div>
+          </section>
+          <section id="search-content-section" aria-labelledby="search-content-title" hidden>
+            <h2 id="search-content-title">Поиск контента</h2>
+            <div id="search-content"></div>
+          </section>
+        </div>
       </section>
       <section id="privacy" class="sheet" role="dialog" aria-modal="true" aria-labelledby="privacy-title" hidden>
         <h1 id="privacy-title">Реклама и телеметрия</h1>

@@ -6,11 +6,12 @@ A remote-first launcher for Samsung Smart TV with a glass home screen, a control
 
 ![Clear TV home screen](docs/screenshots/01-home.jpg)
 
-[Control panel](docs/screenshots/02-controls.jpg) · [Settings](docs/screenshots/04-settings.jpg) · [Picture controls](docs/screenshots/05-vetro-picture.jpg) · [Connections](docs/screenshots/06-connections.jpg) · [All Apps](docs/screenshots/07-all-apps.jpg)
+[Control panel](docs/screenshots/02-controls.jpg) · [Settings](docs/screenshots/04-settings.jpg) · [Picture controls](docs/screenshots/05-vetro-picture.jpg) · [Connections](docs/screenshots/06-connections.jpg) · [All Apps](docs/screenshots/07-all-apps.jpg) · [Search](docs/screenshots/08-search.jpg)
 
 ## Using the launcher
 
 - Use the remote arrows to move, **OK** to open and **Back** to return. Open **Controls → Settings → Launcher Language** to switch languages. Clear TV remembers the selection.
+- Use the magnifying glass next to Controls to find apps or send a content query to YouTube or Kinopoisk. YouTube tries TizenTube first and offers a browser shortcut. Kinopoisk opens in the browser. The microphone button opens the Samsung keyboard for dictation where the TV supports it.
 - The left dock shows up to three connected or saved HDMI inputs. A known missing signal dims and blurs the icon. **Connections** lists all inputs and lets you save custom names. If firmware reports only a connected cable, the tile stays clear.
 - The control panel shows RAM usage and offers volume, mute and HDMI controls through Tizen. Samsung-only options show the path in **All Settings**.
 - **All Apps** includes Clear TV shortcuts and the visible apps reported by Tizen. **YouTube + SponsorBlock** opens [TizenTube Cobalt](https://github.com/reisxd/TizenTube/blob/main/docs/README.md), which is installed separately. Lo-Fi radio plays inside Clear TV. [Horizon](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser), Kinopoisk, Ivi and Samsung Apps open as separate apps where available.

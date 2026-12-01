@@ -6,11 +6,12 @@ Cam görünümlü ana ekranı, denetim paneli, HDMI yuvası ve uygulama kitaplı
 
 ![Clear TV ana ekranı](screenshots/01-home.jpg)
 
-[Denetim paneli](screenshots/02-controls.jpg) · [Ayarlar](screenshots/04-settings.jpg) · [Görüntü denetimleri](screenshots/05-vetro-picture.jpg) · [Bağlantılar](screenshots/06-connections.jpg) · [Tüm uygulamalar](screenshots/07-all-apps.jpg)
+[Denetim paneli](screenshots/02-controls.jpg) · [Ayarlar](screenshots/04-settings.jpg) · [Görüntü denetimleri](screenshots/05-vetro-picture.jpg) · [Bağlantılar](screenshots/06-connections.jpg) · [Tüm uygulamalar](screenshots/07-all-apps.jpg) · [Arama](screenshots/08-search.jpg)
 
 ## Başlatıcıyı kullanma
 
 - Kumandanın ok tuşlarıyla ilerleyin, **OK** ile açın ve **Geri** ile dönün. Dil seçimi **Kontroller → Ayarlar → Başlatıcı Dili** bölümündedir. Seçim kaydedilir.
+- Denetimler yanındaki büyüteçle uygulamaları bulun veya YouTube ve Kinopoisk'te içerik arayın. YouTube önce TizenTube'u dener, Kinopoisk tarayıcıda açılır. Mikrofon düğmesi, TV destekliyorsa dikte için Samsung klavyesini açar.
 - Sol yuvada en fazla üç bağlı veya kayıtlı HDMI girişi görünür. TV sinyal olmadığını bildirirse simge soluk ve bulanık görünür. **Bağlantılar** tüm girişleri listeler ve özel ad kaydetmenizi sağlar. TV yalnızca kablonun bağlı olduğunu bildiriyorsa kutucuk net kalır.
 - Denetim paneli RAM kullanımını gösterir. Ses seviyesi, sesi kapatma ve HDMI seçimi Tizen üzerinden çalışır. Samsung'a özgü ayarların **Tüm Ayarlar** menüsündeki yolu gösterilir.
 - **Tüm Uygulamalar**, Clear TV kısayollarını ve Tizen'in bildirdiği görünür uygulamaları gösterir. **YouTube + SponsorBlock**, ayrıca yüklenen [TizenTube Cobalt](https://github.com/reisxd/TizenTube/blob/main/docs/README.md) uygulamasını açar. Lo-Fi radyo Clear TV içinde çalışır. [Horizon](https://github.com/Pavel-Karpov-2002/Samsung-TV-Browser), Kinopoisk, Ivi ve Samsung Apps, mevcutsa ayrı uygulama olarak açılır.

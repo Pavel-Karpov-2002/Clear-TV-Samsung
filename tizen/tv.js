@@ -56,6 +56,15 @@
     launchIds(['com.samsung.tv.home.media', 'com.samsung.tv.csfs'], done);
   }
 
+  function openSearchUrl(url, target, done) {
+    if (!application) { done(false); return; }
+    try {
+      var control = new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/view', url);
+      application.launchAppControl(control, target === 'youtube' ? apps.youtube.ids[0] : null,
+        function () { done(true); }, function () { done(false); });
+    } catch (error) { done(false); }
+  }
+
   function inputs(done) {
     var system = tizen && tizen.systeminfo;
     if (!system) { done(null); return; }
@@ -158,7 +167,7 @@
   }
 
   window.TV = {
-    available: !!application, open: open, settings: settings, smartHub: smartHub,
+    available: !!application, open: open, settings: settings, smartHub: smartHub, openSearchUrl: openSearchUrl,
     wifi: wifi, audio: audio, memory: memory, inputs: inputs, installedApps: installedApps, launchId: function (id, done) { launchIds([id], done); }, showInput: showInput, hideInput: hideInput, back: back
   };
 }());
